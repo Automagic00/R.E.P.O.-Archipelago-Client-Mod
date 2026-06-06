@@ -38,6 +38,7 @@ namespace RepoAP
         public bool sentCollect = false;
 
         public Dictionary<string, object> slotData;
+        public DamageLinkService damageLinkService;
         public int ItemIndex = 0;
         private ConcurrentQueue<(ItemInfo NetworkItem, int index)> incomingItems;
         private ConcurrentQueue<SerializableItemInfo> outgoingItems;
@@ -128,7 +129,14 @@ namespace RepoAP
                     DeathLinkUtils.InitDeathLink(session);
                     EnergyUtils.InitEnergyUtils(session);
 
+                    damageLinkService = new DamageLinkService(session.Socket, session.ConnectionInfo);
+
                     TickInLevel += TrapHandler.UseTrapPatch;
+
+                    if (DamageLinkEnabled())
+                    {
+                        damageLinkService.EnableDamageLink();
+                    }
 
                     session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-levelsCompleted"].Initialize(0);
                     session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-pellysGathered"].Initialize(new List<string>());
@@ -232,6 +240,7 @@ namespace RepoAP
                 outgoingItems = new ConcurrentQueue<SerializableItemInfo>();
                 DeathLinkUtils.TeardownDeathLink();
                 EnergyUtils.TeardownEnergyUtils();
+                damageLinkService = null;
                 slotData = null;
                 ItemIndex = 0;
                 TickInLevel -= TrapHandler.UseTrapPatch;
@@ -527,6 +536,11 @@ namespace RepoAP
             }
             session.DataStorage[serverDataKey] = serverData;
             return serverData;
+        }
+
+        internal bool DamageLinkEnabled()
+        {
+            return (Plugin.BoundConfig.OverrideMWDamagelink.Value && Plugin.BoundConfig.Damagelink.Value) || (!Plugin.BoundConfig.OverrideMWDamagelink.Value && (bool)Plugin.connection.slotData["damage_link"]);
         }
 
         // could put something here called TickAPActions that patches RunManager.Update and emits an event every few seconds
