@@ -72,6 +72,20 @@ namespace RepoAP
             object[] p = new object[] { fieldName, position };
             photonView.RPC(nameof(CustomRPCs.PingClientsWithNoise), RpcTarget.All, p);
         }
+        public void CallClientTakeDamageFromDamageLink(GameObject inst, /*DamageLink damageLink*/int damageAmount, Vector3 hurtPosition)
+        {
+            Plugin.Logger.LogInfo("Telling clients to hurt themselves");
+            PhotonView photonView = inst.GetComponent<PhotonView>();
+            object[] p = new object[] { /*damageLink.Source, damageLink.UUID, damageLink.DamageAmount*/damageAmount,/* damageLink.Timestamp,*/ hurtPosition };
+            photonView.RPC(nameof(CustomRPCs.ClientTakeDamageFromDamageLink), RpcTarget.All, p);
+        }
+        public void CallClientSendDamageForDamageLink(GameObject inst, int amount)
+        {
+            Plugin.Logger.LogInfo("Telling host to send damage");
+            PhotonView photonView = inst.GetComponent<PhotonView>();
+            object[] p = new object[] { amount };
+            photonView.RPC(nameof(CustomRPCs.ClientSendDamageForDamageLink), RpcTarget.MasterClient, p);
+        }
 
         [PunRPC]
         public void FocusTextRPC(string message, UnityEngine.Color mainCol, UnityEngine.Color flashCol, float lingerTime)
@@ -146,6 +160,23 @@ namespace RepoAP
         public void UpdateChargingStationCharge(int newCharge)
         {
             EnergyUtils.UpdateChargingStationCharge(newCharge);
+        }
+
+        [PunRPC]
+        public void ClientTakeDamageFromDamageLink(/*string sourcePlayer, string uuid, */int amount,/* DateTime timestamp,*/ Vector3 hurtPosition)
+        {
+            //if (Vector3.Distance(PlayerAvatar.instance.transform.position, hurtPosition) >= 2f) return; // won't work
+            //DamageLinkHandler.ClientIncomingDamageLinks.Add(new DamageLink(sourcePlayer, uuid, amount));
+            Plugin.Logger.LogInfo("Trying to deal damage from DamageLink.");
+            DamageLinkHandler.clientTakingLinkedDamage = true;
+            PlayerAvatar.instance.playerHealth.Hurt(amount, false, -1, false);
+            DamageLinkHandler.clientTakingLinkedDamage = false;
+        }
+        [PunRPC]
+        public void ClientSendDamageForDamageLink(int amount)
+        {
+            Plugin.Logger.LogInfo("Trying to forward damage from another client for DamageLink.");
+            DamageLinkHandler.SendDamageLinkDamage(amount);
         }
     }
 }

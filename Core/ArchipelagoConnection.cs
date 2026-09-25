@@ -130,6 +130,7 @@ namespace RepoAP
                     EnergyUtils.InitEnergyUtils(session);
 
                     damageLinkService = new DamageLinkService(session.Socket, session.ConnectionInfo);
+                    damageLinkService.OnDamageLinkReceived += DamageLinkHandler.DealDamageLinkDamage;
 
                     TickInLevel += TrapHandler.UseTrapPatch;
 
