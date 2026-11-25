@@ -65,7 +65,7 @@ namespace RepoAP {
                 else if (Input.GetKeyDown(KeyCode.F3)) {
                     Debug.Log("Shift + F3 Pressed");
                     if (Plugin.connection?.energyLinkService != null) {
-                        RepoAP.Core.EnergyLink energyLink = new Core.EnergyLink(500, 5, "Another Player", "Debug Test");
+                        RepoAP.Core.EnergyLink energyLink = new Core.EnergyLink(5, 1, "Another Player", "Debug Test");
                         //Plugin.connection.energyLinkService.SendEnergyLink(energyLink);
 
                         Plugin.connection.energyLinkService.OnPacketReceived(Plugin.connection.energyLinkService.DebugGetAsBouncedPacket(energyLink));
@@ -81,7 +81,10 @@ namespace RepoAP {
 
                 if (Input.GetKeyDown(KeyCode.F1)) {
                     Debug.Log("F1 Pressed");
-                    RunManager.instance.ChangeLevel(true, false, _changeLevelType: RunManager.ChangeLevelType.Shop);
+                    if (RunManager.instance.levelsCompleted < 1)
+                        RunManager.instance.levelsCompleted = 1;
+
+					RunManager.instance.ChangeLevel(true, false, _changeLevelType: RunManager.ChangeLevelType.Shop);
                 }
                 if (Input.GetKeyDown(KeyCode.F2)) {
                     Debug.Log("F2 Pressed");

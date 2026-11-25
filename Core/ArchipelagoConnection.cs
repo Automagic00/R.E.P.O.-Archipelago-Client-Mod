@@ -15,6 +15,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net.Sockets;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
@@ -105,97 +106,90 @@ namespace RepoAP
 
             // setup
 
-            try
-            {
+            try {
                 await session.ConnectAsync();
                 result = await session.LoginAsync("R.E.P.O", player, ItemsHandlingFlags.AllItems, requestSlotData: true, password: pass);
                 //result = session.TryConnectAndLogin("R.E.P.O", player, ItemsHandlingFlags.AllItems, requestSlotData: true, password: pass);
-            }
-            catch (Exception e)
-            {
-                result = new LoginFailure(e.GetBaseException().Message);
-            }
-            if (result is LoginSuccessful LoginSuccess)
-            {
 
-                slotData = LoginSuccess.SlotData;
+                if (result is LoginSuccessful LoginSuccess) {
 
-                Plugin.Logger.LogInfo("Successfully connected to Archipelago Multiworld server!");
-                APSave.Init();
-                APSave.ScoutLocations();
+                    slotData = LoginSuccess.SlotData;
 
-                //Send a message if in a gameplay level
-                if (!SemiFunc.MenuLevel())
-                {
-                    messageData md = new messageData($"Successfully Connected!", UnityEngine.Color.white, UnityEngine.Color.green, 3f);
-                    messageItems.Enqueue(md);
-                }
+                    Plugin.Logger.LogInfo("Successfully connected to Archipelago Multiworld server!");
+                    APSave.Init();
+                    APSave.ScoutLocations();
 
-                deathLinkService = session.CreateDeathLinkService();
+                    //Send a message if in a gameplay level
+                    if (!SemiFunc.MenuLevel()) {
+                        messageData md = new messageData($"Successfully Connected!", UnityEngine.Color.white, UnityEngine.Color.green, 3f);
+                        messageItems.Enqueue(md);
+                    }
 
-                /* deathLinkService.OnDeathLinkReceived += (deathLinkObject) =>
-                 {
-                     if (SceneManager.GetActiveScene().name != "TitleScreen" && _player != null && !_player.dead && !DeathLinkPatch.isDeathLink )
+                    deathLinkService = session.CreateDeathLinkService();
+
+                    /* deathLinkService.OnDeathLinkReceived += (deathLinkObject) =>
                      {
-                         //Debug.Log("Death link received");
-                         DeathLinkPatch.deathMsg = deathLinkObject.Cause == null ? $"{deathLinkObject.Source} died. Point and laugh." : $"{deathLinkObject.Cause}";
-                         DeathLinkPatch.isDeathLink = true;
+                         if (SceneManager.GetActiveScene().name != "TitleScreen" && _player != null && !_player.dead && !DeathLinkPatch.isDeathLink )
+                         {
+                             //Debug.Log("Death link received");
+                             DeathLinkPatch.deathMsg = deathLinkObject.Cause == null ? $"{deathLinkObject.Source} died. Point and laugh." : $"{deathLinkObject.Cause}";
+                             DeathLinkPatch.isDeathLink = true;
 
-                     }
-                 };*/
+                         }
+                     };*/
 
 
-                /*if ((bool)Plugin.connection.slotData["death_link"])
-                {
-                    deathLinkService.EnableDeathLink();
-                }*/
+                    /*if ((bool)Plugin.connection.slotData["death_link"])
+                    {
+                        deathLinkService.EnableDeathLink();
+                    }*/
 
-                //SetupDataStorage();
+                    if (Plugin.connection?.slotData?.ContainsKey("EnergyLink") == true) {
+                        InitEnergyLink();
+                    }
 
-                if ((bool)Plugin.connection.slotData["energy_link"]) {
-                    InitEnergyLink();
+                    session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-levelsCompleted"].Initialize(0);
+                    session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-pellysGathered"].Initialize(new List<string>());
+                    session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-valuablesGathered"].Initialize(new List<string>());
+                    session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-monsterSoulsGathered"].Initialize(new List<string>());
+
+                    //session.DataStorage[$"REPO-EnergyLink-currentCurency"].Initialize(0);
+
+                    // todo function call is getting big, maybe shorten it
+                    _ = Plugin.connection.SyncCompletionProgress(APSave.saveData.levelsCompleted, APSave.saveData.pellysGathered, APSave.saveData.valuablesGathered, APSave.saveData.monsterSoulsGathered);
+
+					incomingItemHandler = IncomingItemHandler();
+					outgoingItemHandler = OutgoingItemHandler();
+					checkItemsReceived = CheckItemsReceived();
 				}
-				
-				session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-levelsCompleted"].Initialize(0);
-                session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-pellysGathered"].Initialize(new List<string>());
-                session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-valuablesGathered"].Initialize(new List<string>());
-                session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-monsterSoulsGathered"].Initialize(new List<string>());
-
-                //session.DataStorage[$"REPO-EnergyLink-currentCurency"].Initialize(0);
-
-                // todo function call is getting big, maybe shorten it
-                _ = Plugin.connection.SyncCompletionProgress(APSave.saveData.levelsCompleted, APSave.saveData.pellysGathered, APSave.saveData.valuablesGathered, APSave.saveData.monsterSoulsGathered);
-            }
-            else
-            {
-                LoginFailure loginFailure = (LoginFailure)result;
-                //Notifications.Show($"\"Failed to connect to Archipelago!\"", $"\"Check your settings and/or log output.\"");
-                string connectFailureMessage = "Unable to connect to Archipelago Multiworld server:\n";
-                foreach (string Error in loginFailure.Errors)
-                {
-                    connectFailureMessage += $"{Error}\n";
-                    //Debug.Log(Error);
+				else {
+                    LoginFailure loginFailure = (LoginFailure)result;
+                    //Notifications.Show($"\"Failed to connect to Archipelago!\"", $"\"Check your settings and/or log output.\"");
+                    string connectFailureMessage = "Unable to connect to Archipelago Multiworld server:\n";
+                    foreach (string Error in loginFailure.Errors) {
+                        connectFailureMessage += $"{Error}\n";
+                        //Debug.Log(Error);
+                    }
+                    connectFailureMessage += "\n";
+                    foreach (ConnectionRefusedError Error in loginFailure.ErrorCodes) {
+                        connectFailureMessage += $"{Error.ToString()}\n";
+                        //Debug.Log(Error.ToString());
+                    }
+                    Plugin.Logger.LogWarning(connectFailureMessage);
+                    TryDisconnect();
                 }
-                connectFailureMessage += "\n";
-                foreach (ConnectionRefusedError Error in loginFailure.ErrorCodes)
-                {
-                    connectFailureMessage += $"{Error.ToString()}\n";
-                    //Debug.Log(Error.ToString());
-                }
-                Plugin.Logger.LogWarning(connectFailureMessage);
-                TryDisconnect();
-            }
-            
-            incomingItemHandler = IncomingItemHandler();
-            outgoingItemHandler = OutgoingItemHandler();
-            checkItemsReceived = CheckItemsReceived();
 
-            if (SemiFunc.MenuLevel())
-            {
-                connectingPage.ClosePage(false);
-                MenuBuilder.BuildPopup();
+                if (SemiFunc.MenuLevel()) {
+                    connectingPage.ClosePage(false);
+                    MenuBuilder.BuildPopup();
+                }
+
             }
-        }
+            catch (Exception e) {
+                result = new LoginFailure(e.GetBaseException().Message);
+                Debug.Log(e.GetBaseException().Message);
+            }
+		}
 
         private string RGBtoHtmlStr( Archipelago.MultiClient.Net.Models.Color col )
         {
@@ -414,7 +408,7 @@ namespace RepoAP
 
         private IEnumerator<bool> IncomingItemHandler()
         {
-            //Debug.Log("InItemHandler");
+            Debug.Log("InItemHandler");
             while (connected)
             {
 
@@ -565,8 +559,13 @@ namespace RepoAP
         {
             if (energyLinkService == null) 
             {
-                energyLinkService = session.CreateEnergyLinkService();
-                energyLinkService.EnableEnergyLink();
+				energyLinkService = session.CreateEnergyLinkService();
+                try {
+                    energyLinkService.EnableEnergyLink();
+                }
+                catch (Exception e) {
+                    Debug.Log(e.GetBaseException().Message);
+                }
             }
             //Debug.Log("Called InitEnergyLink");
 		}

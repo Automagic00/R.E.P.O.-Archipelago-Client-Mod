@@ -4,6 +4,7 @@ using Archipelago.MultiClient.Net.Helpers;
 using Archipelago.MultiClient.Net.Models;
 using Archipelago.MultiClient.Net.Packets;
 using Newtonsoft.Json.Linq;
+using Photon.Pun;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,7 @@ using UnityEngine;
 using static ModulePropSwitch;
 using static RepoAP.ArchipelagoConnection;
 using static RepoAP.Plugin;
+using static System.Collections.Specialized.BitVector32;
 
 
 // This mimics the whole structure of the DeathLink and DeathLinkService at
@@ -157,10 +159,8 @@ namespace RepoAP.Core {
 		public event EnergyLinkReceivedHandler OnEnergyLinkReceived;
 
 		internal EnergyLinkService(IArchipelagoSocketHelper socket, IConnectionInfoProvider connectionInfoProvider) {
-			//Debug.Log("Creating Energy Link Service");
 			this.connectionInfoProvider = connectionInfoProvider;
 			socket.PacketReceived += OnPacketReceived;
-			//Debug.Log("Created Energy Link Service");
 		}
 
 		public void OnPacketReceived(ArchipelagoPacketBase packet) {
@@ -262,60 +262,91 @@ namespace RepoAP.Core {
 						if (energyLinkObject.DeltaCurreny != 0) 
 						{
 							int currentCurrency = SemiFunc.StatGetRunCurrency();
-							Debug.Log("Current currency is:" + currentCurrency.ToString());
-							Debug.Log("Currency will be set to:" + (currentCurrency + energyLinkObject.DeltaCurreny).ToString());
 							int returnCode = SemiFunc.StatSetRunCurrency(currentCurrency + energyLinkObject.DeltaCurreny);
-							Debug.Log("StatSetRunCurrency returned: " + returnCode.ToString());
 
 						}
 
 						// Charging Station stuff
 						// refer to https://thunderstore.io/c/repo/p/Jettcodey/Extract_Crystals_In_Levels/source/ for guidance
 						// TODO check that visual and multiplayer connections work with this 
-						if (energyLinkObject.DeltaTruckEnergy != 0)
-						{
-							
-							// Update Charge Station save value
-							if (StatsManager.instance.runStats.ContainsKey("chargingStationCharge")) // not to be confused with chargingStationChargeTotal, which is the total capacity
-							{
-								int currentCrystalEnergy = StatsManager.instance.runStats["chargingStationCharge"];
-								StatsManager.instance.runStats["chargingStationCharge"] = currentCrystalEnergy + energyLinkObject.DeltaTruckEnergy;
-							}
-							else 
-							{
-								// TODO try to get this value from the session data, which should start at 1 if not altered yet
-								int currentCrystalEnergy = 1;
-								StatsManager.instance.runStats.Add("chargingStationCharge", currentCrystalEnergy + energyLinkObject.DeltaTruckEnergy);
+						if (energyLinkObject.DeltaTruckEnergy != 0) {
+							if (GameManager.Multiplayer() && !PhotonNetwork.IsMasterClient) {
+								return;
 							}
 
-							/*
-							// Update Charge Station Visually (if loaded)
-							ChargingStation chargingStation = ChargingStation.instance;
-							if (chargingStation != null) 
-							{
-								FieldInfo field = typeof(ChargingStation).GetField("chargeInt", BindingFlags.Instance | BindingFlags.NonPublic);
-								if (field != null) {
-									field.SetValue(chargingStation, newCrystalCount);
+							int newCrystalCount = 0;
+
+							Debug.Log("Starting logic to update charging station");
+
+							try {
+								// Update Charge Station save value
+								if (StatsManager.instance.runStats.ContainsKey("chargingStationCharge")) // not to be confused with chargingStationChargeTotal, which is the total capacity
+								{
+									int currentCrystalCharge = StatsManager.instance.runStats["chargingStationCharge"];
+									newCrystalCount = (currentCrystalCharge + energyLinkObject.DeltaTruckEnergy / 10);
+									Debug.Log("chargingStationCharge is: " + currentCrystalCharge.ToString());
+									Debug.Log("chargingStationCharge will be: " + (currentCrystalCharge + energyLinkObject.DeltaTruckEnergy).ToString());
+
+									StatsManager.instance.runStats["chargingStationCharge"] = currentCrystalCharge + energyLinkObject.DeltaTruckEnergy;
+
+									Debug.Log("chargingStationCharge is now : " + (StatsManager.instance.runStats["chargingStationCharge"]).ToString());
+
 								}
-								FieldInfo field2 = typeof(ChargingStation).GetField("chargeTotal", BindingFlags.Instance | BindingFlags.NonPublic);
-								if (field2 != null) {
-									int num = Mathf.Min(newCrystalCount * 10, 100);
-									field2.SetValue(chargingStation, num);
+								else {
+									// TODO try to get this value from the session data
+									Debug.Log("chargingStationCharge is not set yet");
+
+									int currentCrystalCharge = 1;
+									StatsManager.instance.runStats.Add("chargingStationCharge", currentCrystalCharge + energyLinkObject.DeltaTruckEnergy);
+									Debug.Log("chargingStationCharge is now : " + (StatsManager.instance.runStats["chargingStationCharge"]).ToString());
 								}
-								FieldInfo field3 = typeof(ChargingStation).GetField("chargeFloat", BindingFlags.Instance | BindingFlags.NonPublic);
-								if (field3 != null) {
-									field3.SetValue(chargingStation, (float)newCrystalCount / 10f);
-								}
-								FieldInfo field4 = typeof(ChargingStation).GetField("chargeSegmentCurrent", BindingFlags.Instance | BindingFlags.NonPublic);
-								if (field4 != null) {
-									field4.SetValue(chargingStation, Mathf.RoundToInt((float)newCrystalCount / 10f * 40f));
-								}
-								FieldInfo field5 = typeof(ChargingStation).GetField("chargeScaleTarget", BindingFlags.Instance | BindingFlags.NonPublic);
-								if (field5 != null) {
-									field5.SetValue(chargingStation, (float)newCrystalCount / 10f);
+
+								// Update Charge Station Visually (if loaded)
+								ChargingStation chargingStation = ChargingStation.instance;
+
+								if (chargingStation != null) {
+									Debug.Log("chargingStation instance is not null");
+
+									PhotonView component = ((Component)chargingStation).GetComponent<PhotonView>();
+									if ((UnityEngine.Object)(object)component != (UnityEngine.Object)null) {
+										MethodInfo method = typeof(ChargingStation).GetMethod("ChargingStationSegmentChangedRPC", BindingFlags.Instance | BindingFlags.NonPublic);
+										if (method != null) {
+											Debug.Log("Calling ChargingStationSegmentChangedRPC method");
+											method.Invoke(chargingStation, new object[1] { (byte)(newCrystalCount / 10) });
+										}
+									}
+
+									FieldInfo field = typeof(ChargingStation).GetField("chargeInt", BindingFlags.Instance | BindingFlags.NonPublic);
+									if (field != null) {
+										Debug.Log("field instance is not null");
+										field.SetValue(chargingStation, newCrystalCount);
+									}
+									FieldInfo field2 = typeof(ChargingStation).GetField("chargeTotal", BindingFlags.Instance | BindingFlags.NonPublic);
+									if (field2 != null) {
+										Debug.Log("field2 instance is not null");
+										int num = Mathf.Min(newCrystalCount * 10, 100);
+										field2.SetValue(chargingStation, num);
+									}
+									FieldInfo field3 = typeof(ChargingStation).GetField("chargeFloat", BindingFlags.Instance | BindingFlags.NonPublic);
+									if (field3 != null) {
+										Debug.Log("field3 instance is not null");
+										field3.SetValue(chargingStation, (float)newCrystalCount / 10f);
+									}
+									FieldInfo field4 = typeof(ChargingStation).GetField("chargeSegmentCurrent", BindingFlags.Instance | BindingFlags.NonPublic);
+									if (field4 != null) {
+										Debug.Log("field4 instance is not null");
+										field4.SetValue(chargingStation, Mathf.RoundToInt((float)newCrystalCount / 10f * 40f));
+									}
+									FieldInfo field5 = typeof(ChargingStation).GetField("chargeScaleTarget", BindingFlags.Instance | BindingFlags.NonPublic);
+									if (field5 != null) {
+										Debug.Log("field5 instance is not null");
+										field5.SetValue(chargingStation, (float)newCrystalCount / 10f);
+									}
 								}
 							}
-							*/
+							catch (Exception ex) {
+								Debug.LogException(ex);
+							}
 						}
 					}
 				};
@@ -339,7 +370,8 @@ namespace RepoAP.Core {
 		/// <summary>
 		///     creates and returns a <see cref="EnergyLinkService"/> for this <paramref name="session"/>.
 		/// </summary>
-		public static EnergyLinkService CreateEnergyLinkService(this ArchipelagoSession session) =>
-			new EnergyLinkService(session.Socket, session.ConnectionInfo);
+		public static EnergyLinkService CreateEnergyLinkService(this ArchipelagoSession session) {
+			return new EnergyLinkService(session.Socket, session.ConnectionInfo);
+		}
 	}
 }
