@@ -16,24 +16,16 @@ namespace RepoAP
         static void RemovePellysFromList(ValuableDirector __instance)
         {
             //Make sure pelly spawn is set to false
-            if (Plugin.connection.session != null && APSave.saveData.pellySpawning == false)
+            if (Plugin.connection?.session != null && APSave.saveData.pellySpawning == false)
             {
-                Plugin.Logger.LogDebug("InValuableDirector");
-
-                FieldInfo field = AccessTools.Field(typeof(ValuableDirector), "mediumValuables");
-                List<GameObject> value = (List<GameObject>)field.GetValue(__instance);
-
+                Plugin.Logger.LogDebug("In ValuableDirector");
 
                 foreach (LevelValuables levelValuables in LevelGenerator.Instance.Level.ValuablePresets)
                 {
                     foreach (var pelly in levelValuables.medium.Where(x => x.PrefabName.Contains("Pelly")).ToList())
                     {
-                        Plugin.Logger.LogInfo($"Pelly Found: {pelly.PrefabName}");
-                        if (APSave.saveData.pellysRequired.All(x => !pelly.PrefabName.Contains(x.ToString())))
-                        {
-                            Plugin.Logger.LogInfo($"Removing: {pelly.PrefabName}");
-                            levelValuables.medium.Remove(pelly);
-                        }
+                        Plugin.Logger.LogInfo($"Removing: {pelly.PrefabName}");
+                        levelValuables.medium.Remove(pelly);
                         
                     }
 

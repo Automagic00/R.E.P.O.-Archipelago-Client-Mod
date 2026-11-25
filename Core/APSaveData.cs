@@ -29,13 +29,14 @@ namespace RepoAP
         public int itemReceivedIndex = 0;
         //public Dictionary<long, ItemInfo> locationsScouted = new Dictionary<long, ItemInfo>();
         public Dictionary<long, SerializableItemInfo> locationsScouted = new Dictionary<long, SerializableItemInfo>();
-        public JArray pellysRequired = new JArray();
+        public long pellysRequired;
         public bool pellySpawning;
         public long levelQuota;
         public long levelsCompleted;
         public long upgradeLocations;
         public bool valuableHunt;
         public bool monsterHunt;
+        public Dictionary<string, int> trapsUsed = [];
     }
 
     static class APSave
@@ -105,8 +106,8 @@ namespace RepoAP
             Debug.Log(test2.GetType());*/
 
             saveData.levelQuota = (long)Plugin.connection.slotData["level_quota"];
-            saveData.pellysRequired = (JArray)Plugin.connection.slotData["pellys_required"];
-            saveData.pellySpawning = (bool)Plugin.connection.slotData["pelly_spawning"];
+            saveData.pellysRequired = (long)Plugin.connection.slotData["pellys_required"];
+            saveData.pellySpawning = saveData.pellysRequired > 0;
             saveData.upgradeLocations = (long)Plugin.connection.slotData["upgrade_locations"];
             saveData.shopStockSlotData = (long)Plugin.connection.slotData["shop_stock"];
             saveData.valuableHunt = (bool)Plugin.connection.slotData["valuable_hunt"];
@@ -252,10 +253,23 @@ namespace RepoAP
             Plugin.ShopItemsAvailable = new List<int>();
             Plugin.ShopItemsBought = GetShopLocationsChecked();
 
+            List<int> shopItemsAlreadySpawned = [];
+            if (SemiFunc.RunIsShop())
+            {
+                var spawnedShopUpgrades = UnityEngine.Object.FindObjectsOfType<ItemUpgrade>().Where(upgrade =>
+                    upgrade.GetComponent<ItemAttributes>().item.Equals(StatsManager.instance.itemDictionary[ItemNames.ap_item])).Select(upgrade => upgrade.GetComponent<ItemAttributes>()); // need to get all spawned ap items and make sure new upgrades do not grant the saem item
+                foreach (ItemAttributes item in spawnedShopUpgrades)
+                {
+                    long id = LocationData.ShopItemToID(item.name);
+                    if (id != 0)
+                        shopItemsAlreadySpawned.Add((int)LocationData.RemoveBaseId(id));
+                }
+            }
+
             for (int i = 1; i <= (APSave.saveData.shopStockSlotData * (APSave.saveData.shopStockReceived + 1)); i++)
             {
                 //Debug.Log($"Stocking item {i}");
-                if (!Plugin.ShopItemsBought.Contains(i) && Plugin.connection.session.Locations.AllMissingLocations.Contains(ItemData.AddBaseId(i)))
+                if (!Plugin.ShopItemsBought.Contains(i) && !shopItemsAlreadySpawned.Contains(i) && Plugin.connection.session.Locations.AllMissingLocations.Contains(ItemData.AddBaseId(i)))
                 {
                     Plugin.ShopItemsAvailable.Add(i);
                 }
@@ -451,15 +465,9 @@ namespace RepoAP
             return saveData.pellysGathered.Exists(x => x.Contains(level) && x.Contains(pelly));
         }
 
-        public static bool IsPellyRequired(string pelly)
-        {
-            pelly = LocationData.GetBaseName(pelly);
-            return saveData.pellysRequired.Any(x => pelly.Contains(x.ToString()));
-        }
-
         public static bool CheckCompletion(out string status)
         {
-            if (Plugin.connection.session == null)
+            if (Plugin.connection?.session == null)
             {
                 status = string.Empty;
                 return false;
@@ -485,68 +493,74 @@ namespace RepoAP
 
             status = $"{{truck}} Levels - {completedLevels}/{saveData.levelQuota}{(completedLevels >= saveData.levelQuota ? " {check}" : " {X}")}";
 
-            var pellys = saveData.pellysRequired;
-            var totalCount = saveData.pellysRequired.Count * LocationNames.all_levels_short.Count;
-            var collectedCount = 0;
+            long totalCount = saveData.pellysRequired;
+            int collectedCount = 0;
             
             //Check if Pelly Hunt is Complete
-            Plugin.Logger.LogInfo("Pellys Required:");
-            foreach(var pelly in saveData.pellysRequired)
+            Plugin.Logger.LogInfo($"Pellys Required: {saveData.pellysRequired}");
+            if (saveData.pellySpawning)
             {
-                Plugin.Logger.LogInfo($"-{pelly} {saveData.pellysRequired.Count}");
-            }
-            Plugin.Logger.LogInfo("Pellys Gathered:");
+                Plugin.Logger.LogInfo("Pellys Gathered:");
 
-            foreach (string pellyName in saveData.pellysGathered)
-            {
-                Plugin.Logger.LogInfo($"-{pellyName}");
-                if (saveData.pellysRequired.Any(x => pellyName.Contains(x.ToString())))
+                foreach (string pellyName in saveData.pellysGathered)
                 {
+                    Plugin.Logger.LogInfo($"-{pellyName}");
                     collectedCount++;
                 }
-            }
-            Plugin.Logger.LogInfo($"Pellys Collected: {collectedCount}/{totalCount}");
-            if (collectedCount < totalCount)
-            {
-                Plugin.Logger.LogInfo($"Pelly hunt not complete.");
-                goalMet = false;
-            }
-
-            foreach (long locID in locationsMissing)
-            {
-                string locName = Plugin.connection.session.Locations.GetLocationNameFromId(locID);
-                if (locName.Contains("Pelly"))
+                Plugin.Logger.LogInfo($"Pellys Collected: {collectedCount}/{totalCount}");
+                if (collectedCount < totalCount)
                 {
-                    Plugin.Logger.LogInfo("Missing " + locName);
+                    Plugin.Logger.LogInfo($"Pelly hunt not complete.");
+                    goalMet = false;
+                }
+
+                foreach (long locID in locationsMissing)
+                {
+                    string locName = Plugin.connection.session.Locations.GetLocationNameFromId(locID);  // this is inaccurate because the pelly goal tracks collection differently
+                    if (locName.Contains("Pelly"))
+                    {
+                        Plugin.Logger.LogInfo("Missing " + locName);
+                    }
+                }
+
+                if (RunManager.instance.levels.Contains(RunManager.instance.levelCurrent))
+                {
+                    status += $"<br>{{?}} {RunManager.instance.levelCurrent.NarrativeName} Pellys:<br><indent=10%>";
+                    foreach (var pelly in LocationNames.pellys)
+                    {
+                        status += saveData.pellysGathered.Any(x => x.Contains(pelly.ToString()) && x.Contains(RunManager.instance.levelCurrent.name)) ?
+                            $"{pelly.ToString().Replace(" Pelly", "")} {{check}} | " :
+                            $"{pelly.ToString().Replace(" Pelly", "")} {{X}} | ";
+                    }
+                    status += "</indent>";
+                }
+                else
+                {
+                    status += $"<br>{{?}} Pellys - {collectedCount}/{totalCount}{(collectedCount >= totalCount ? " {check}" : " {X}")}";
                 }
             }
-
-
-
-
-            status += $"<br>{{?}} Pelly - {collectedCount}/{totalCount}{(collectedCount == totalCount ? " {check}" : " {X}")}";
 
             //Check if Monster Hunt is complete
             if (saveData.monsterHunt)
             {
                 totalCount = LocationNames.all_monster_souls.Count;
                 collectedCount = 0;
-                Plugin.Logger.LogInfo("Monster Hunt");
+                Plugin.Logger.LogDebug("Monster Hunt");
                 foreach(var soul in LocationNames.all_monster_souls)
                 {
                     if (!saveData.monsterSoulsGathered.Contains(soul))
                     {
-                        Plugin.Logger.LogInfo($"{soul} has not been extracted");
+                        Plugin.Logger.LogDebug($"{soul} has not been extracted");
                         goalMet = false;
                     }
                     else
                     {
-                        Plugin.Logger.LogInfo($"{soul} hunted");
+                        Plugin.Logger.LogDebug($"{soul} hunted");
                         collectedCount++;
                     }
                 }
 
-                status += $"<br>{{ghost}} Souls - {collectedCount}/{totalCount}{(collectedCount == totalCount ? " {check}" : " {X}")}";
+                status += $"<br>{{ghost}} Souls - {collectedCount}/{totalCount}{(collectedCount >= totalCount ? " {check}" : " {X}")}";
             }
 
             //Check if Valuable Hunt is complete
@@ -554,22 +568,42 @@ namespace RepoAP
             {
                 totalCount = LocationNames.all_valuables.Count;
                 collectedCount = 0;
-                Plugin.Logger.LogInfo("Valuable Hunt");
+                Plugin.Logger.LogDebug("Valuable Hunt");
                 foreach (var valuable in LocationNames.all_valuables)
                 {
                     if (!saveData.valuablesGathered.Contains(valuable))
                     {
-                        Plugin.Logger.LogInfo($"{valuable} has not been extracted");
+                        Plugin.Logger.LogDebug($"{valuable} has not been extracted");
                         goalMet = false;
                     }
                     else
                     {
-                        Debug.Log($"{valuable} extracted");
+                        Plugin.Logger.LogDebug($"{valuable} extracted");
                         collectedCount++;
                     }
                 }
 
-                status += $"<br>{{$$$}} Valuables - {collectedCount}/{totalCount}{(collectedCount == totalCount ? " {check}" : " {X}")}";
+                if (RunManager.instance.levels.Contains(RunManager.instance.levelCurrent))
+                {
+                    List<string> levelValuables = [];
+                    foreach (var preset in RunManager.instance.levelCurrent.ValuablePresets)
+                    {
+                        List<PrefabRef> prefabList = [.. preset.tiny, .. preset.small, .. preset.medium, .. preset.big, .. preset.wide, .. preset.tall, .. preset.veryTall];
+                        levelValuables = [.. levelValuables.Union(prefabList.Select(prefab => LocationData.GetBaseName(prefab.PrefabName)))];
+                    }
+                    collectedCount = 0;
+                    totalCount = levelValuables.Intersect(LocationNames.all_valuables).Count();
+                    foreach (string valuable in levelValuables)
+                    {
+                        if (saveData.valuablesGathered.Contains(valuable))
+                        {
+                            collectedCount++;
+                        }
+                    }
+                    status += $"<br>{{$$$}} {RunManager.instance.levelCurrent.NarrativeName} Valuables - {collectedCount}/{totalCount}{(collectedCount == totalCount ? " {check}" : " {X}")}";
+                }
+                else
+                    status += $"<br>{{$$$}} Valuables - {collectedCount}/{totalCount}{(collectedCount >= totalCount ? " {check}" : " {X}")}";
             }
 
             if(goalMet) Plugin.Logger.LogInfo("All Goals Complete.");

@@ -1,3 +1,8 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.BounceFeatures.DeathLink;
 using Archipelago.MultiClient.Net.Enums;
@@ -7,20 +12,9 @@ using Archipelago.MultiClient.Net.MessageLog.Parts;
 using Archipelago.MultiClient.Net.Models;
 using Archipelago.MultiClient.Net.Packets;
 using MenuLib.MonoBehaviors;
-using Mono.Cecil.Cil;
+using Newtonsoft.Json.Linq;
 using RepoAP.Core;
-using System;
-using System.Collections;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Net.Sockets;
-using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 namespace RepoAP
 {
@@ -33,6 +27,7 @@ namespace RepoAP
         public IEnumerator<bool> outgoingItemHandler;
         public IEnumerator<bool> checkItemsReceived;
         public IEnumerator<bool> messageHandler;
+        public event TickEventHandler TickInLevel;
 
         private float messageDelay = 0;
         //private float messageTimeStamp = Time.;
@@ -116,76 +111,83 @@ namespace RepoAP
                     slotData = LoginSuccess.SlotData;
 
                     Plugin.Logger.LogInfo("Successfully connected to Archipelago Multiworld server!");
+                    string version = slotData.TryGetValue("world_version", out object ver_str) ? (string)ver_str : "";
+                    Plugin.Logger.LogInfo($"Mod version is '{MyPluginInfo.PLUGIN_VERSION}'. Apworld version is '{version}'.");
                     APSave.Init();
                     APSave.ScoutLocations();
 
-                    //Send a message if in a gameplay level
-                    if (!SemiFunc.MenuLevel()) {
-                        messageData md = new messageData($"Successfully Connected!", UnityEngine.Color.white, UnityEngine.Color.green, 3f);
-                        messageItems.Enqueue(md);
-                    }
+                        //Send a message if in a gameplay level
+                        if (!SemiFunc.MenuLevel()) {
+                            messageData md = new messageData($"Successfully Connected!", UnityEngine.Color.white, UnityEngine.Color.green, 3f);
+                            messageItems.Enqueue(md);
+                        }
 
-                    deathLinkService = session.CreateDeathLinkService();
+                        deathLinkService = session.CreateDeathLinkService();
 
-                    /* deathLinkService.OnDeathLinkReceived += (deathLinkObject) =>
-                     {
-                         if (SceneManager.GetActiveScene().name != "TitleScreen" && _player != null && !_player.dead && !DeathLinkPatch.isDeathLink )
-                         {
-                             //Debug.Log("Death link received");
-                             DeathLinkPatch.deathMsg = deathLinkObject.Cause == null ? $"{deathLinkObject.Source} died. Point and laugh." : $"{deathLinkObject.Cause}";
-                             DeathLinkPatch.isDeathLink = true;
+                    deathLinkService.OnDeathLinkReceived += HandleIncomingDeathlink;
 
-                         }
-                     };*/
+                    TickInLevel += DeathLinkPatch.ReceiveDeathLinkPatch;
+                    TickInLevel += TrapHandler.UseTrapPatch;
 
-
-                    /*if ((bool)Plugin.connection.slotData["death_link"])
+                    if (DeathLinkEnabled())
                     {
                         deathLinkService.EnableDeathLink();
-                    }*/
-
-                    if (Plugin.connection?.slotData?.ContainsKey("EnergyLink") == true) {
-                        InitEnergyLink();
                     }
+
+                        if (Plugin.connection?.slotData?.ContainsKey("EnergyLink") == true) 
+                        {
+                            InitEnergyLink();
+                        }
 
                     session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-levelsCompleted"].Initialize(0);
                     session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-pellysGathered"].Initialize(new List<string>());
                     session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-valuablesGathered"].Initialize(new List<string>());
                     session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-monsterSoulsGathered"].Initialize(new List<string>());
+                    APSave.saveData.trapsUsed[ItemNames.monster_trap] = 0; APSave.saveData.trapsUsed[ItemNames.audit_trap] = 0; APSave.saveData.trapsUsed[ItemNames.lure_trap] = 0; APSave.saveData.trapsUsed[ItemNames.moon_phase_trap] = 0;
+                    session.DataStorage[$"REPO-{Plugin.connection.session.Players.GetPlayerName(Plugin.connection.session.ConnectionInfo.Slot)}-trapsUsed"].Initialize(JObject.FromObject(APSave.saveData.trapsUsed));
 
-                    //session.DataStorage[$"REPO-EnergyLink-currentCurency"].Initialize(0);
-
-                    // todo function call is getting big, maybe shorten it
                     _ = Plugin.connection.SyncCompletionProgress(APSave.saveData.levelsCompleted, APSave.saveData.pellysGathered, APSave.saveData.valuablesGathered, APSave.saveData.monsterSoulsGathered);
-
-					incomingItemHandler = IncomingItemHandler();
-					outgoingItemHandler = OutgoingItemHandler();
-					checkItemsReceived = CheckItemsReceived();
-				}
-				else {
+                }
+                else
+                {
                     LoginFailure loginFailure = (LoginFailure)result;
                     //Notifications.Show($"\"Failed to connect to Archipelago!\"", $"\"Check your settings and/or log output.\"");
                     string connectFailureMessage = "Unable to connect to Archipelago Multiworld server:\n";
-                    foreach (string Error in loginFailure.Errors) {
+                    foreach (string Error in loginFailure.Errors)
+                    {
                         connectFailureMessage += $"{Error}\n";
                         //Debug.Log(Error);
                     }
                     connectFailureMessage += "\n";
-                    foreach (ConnectionRefusedError Error in loginFailure.ErrorCodes) {
+                    foreach (ConnectionRefusedError Error in loginFailure.ErrorCodes)
+                    {
                         connectFailureMessage += $"{Error.ToString()}\n";
                         //Debug.Log(Error.ToString());
                     }
                     Plugin.Logger.LogWarning(connectFailureMessage);
                     TryDisconnect();
                 }
+                
+                incomingItemHandler = IncomingItemHandler();
+                outgoingItemHandler = OutgoingItemHandler();
+                checkItemsReceived = CheckItemsReceived();
 
-                if (SemiFunc.MenuLevel()) {
+                if (SemiFunc.MenuLevel())
+                {
+                    if (result is LoginSuccessful)
+                    {
+                        Plugin.BoundConfig.APServerAddress.Value = Plugin.apAddress;
+                        Plugin.BoundConfig.APServerPort.Value = Plugin.apPort;
+                        Plugin.BoundConfig.APPassword.Value = Plugin.apPassword;
+                        Plugin.BoundConfig.APSlotName.Value = Plugin.apSlot;
+                    }
+
                     connectingPage.ClosePage(false);
                     MenuBuilder.BuildPopup();
                 }
-
             }
-            catch (Exception e) {
+            catch (Exception e) 
+            {
                 result = new LoginFailure(e.GetBaseException().Message);
                 Debug.Log(e.GetBaseException().Message);
             }
@@ -239,6 +241,8 @@ namespace RepoAP
                 deathLinkService = null;
                 slotData = null;
                 ItemIndex = 0;
+                TickInLevel -= DeathLinkPatch.ReceiveDeathLinkPatch;
+                TickInLevel -= TrapHandler.UseTrapPatch;
                 //Locations.CheckedLocations.Clear();
                 //ItemLookup.ItemList.Clear();
 
@@ -259,7 +263,7 @@ namespace RepoAP
                 messageData md = new messageData($"Client Disconnected! Trying to Reconnect...", UnityEngine.Color.white, UnityEngine.Color.red, 4f);
 
                 messageItems.Enqueue(md);
-                await TryConnect(Plugin.apAdress, int.Parse(Plugin.apPort), Plugin.apPassword, Plugin.apSlot);
+                await TryConnect(Plugin.apAddress, int.Parse(Plugin.apPort), Plugin.apPassword, Plugin.apSlot);
             }
             catch(Exception e)
             {
@@ -296,7 +300,7 @@ namespace RepoAP
             }
         }
         
-        public void SyncLocations()
+        /*public void SyncLocations()
         {
             int serverLocCount = session.Locations.AllLocationsChecked.Count;
             Dictionary<string, int> clientLocCount = StatsManager.instance.dictionaryOfDictionaries["archipelago items sent to other players"];
@@ -307,12 +311,12 @@ namespace RepoAP
                 Dictionary<string,int> clientLocs = StatsManager.instance.dictionaryOfDictionaries["Locations Obtained"];
                 Plugin.Logger.LogInfo("Server: " + serverLocCount + "\nClient Count: " + clientLocCount + "\nClient Raw: " + clientLocs.Count);
 
-                /*foreach (string location in clientLocs)
-                {
-                    ActivateCheck(long.Parse(location));
-                }*/
+                //foreach (string location in clientLocs)
+                //{
+                //    ActivateCheck(long.Parse(location));
+                //}
             }
-        }
+        }*/
 
         public string GetLocationName(long id)
         {
@@ -426,13 +430,11 @@ namespace RepoAP
                 if (APSave.GetItemReceivedIndex() > pendingItem.index)
                 {
                     incomingItems.TryDequeue(out _);
-                    //TunicRandomizer.Tracker.SetCollectedItem(itemName, false);
                     Plugin.Logger.LogDebug("Skipping item " + itemName + " at index " + pendingItem.index + " as it has already been processed.");
                     yield return true;
                     continue;
                 }
 
-                //CrabFile.current.SetInt($"randomizer processed item index {pendingItem.index}", 1);
                 Plugin.Logger.LogInfo("ItemHandler " + networkItem.ItemId);
                 APSave.AddItemReceived(networkItem.ItemId);
 
@@ -502,10 +504,11 @@ namespace RepoAP
                 Task<List<string>> getPellysGathered = SyncAPClientServerData($"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-pellysGathered", pellys_gathered);
                 Task<List<string>> getValuablesGathered = SyncAPClientServerData($"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-valuablesGathered", valuables_gathered);
                 Task<List<string>> getMonsterSoulsGathered = SyncAPClientServerData($"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-monsterSoulsGathered", monster_souls_gathered);
-				APSave.saveData.levelsCompleted = await getLevelsCompleted;
-				APSave.saveData.pellysGathered = await getPellysGathered;
-				APSave.saveData.valuablesGathered = await getValuablesGathered;
-				APSave.saveData.monsterSoulsGathered = await getMonsterSoulsGathered;
+                APSave.saveData.trapsUsed = await Plugin.connection.session.DataStorage[$"REPO-{Plugin.connection.session.Players.GetPlayerName(Plugin.connection.session.ConnectionInfo.Slot)}-trapsUsed"].GetAsync<Dictionary<string, int>>();
+                APSave.saveData.levelsCompleted = await getLevelsCompleted;
+                APSave.saveData.pellysGathered = await getPellysGathered;
+                APSave.saveData.valuablesGathered = await getValuablesGathered;
+                APSave.saveData.monsterSoulsGathered = await getMonsterSoulsGathered;
 
 				Plugin.Logger.LogInfo("Data storage sync complete");
                 // shopStockReceived gets updated when connecting, so we don't need to store it on the server
@@ -538,52 +541,33 @@ namespace RepoAP
 
         public void SendDeathLink()
         {
-            if (connected)
+            if (connected && SemiFunc.IsMasterClientOrSingleplayer() && DeathLinkEnabled())
             {
-                deathLinkService.SendDeathLink(new DeathLink(session.Players.ActivePlayer.Name));
+                deathLinkService.SendDeathLink(new DeathLink(session.Players.ActivePlayer.Name, $"{session.Players.ActivePlayer.Name} got scrapped by the Taxman."));
             }
         }
 
-        /*public void HandleDeathLink()
+        public void HandleIncomingDeathlink(DeathLink deathLinkObject)
         {
-            if (!SemiFunc.MenuLevel() && !RunManager.AllPlayersDead && !DeathLinkPatch.isDeathLink)
+            if (SemiFunc.IsMasterClientOrSingleplayer() && !SemiFunc.MenuLevel() && !DeathLinkPatch.awaitingDeathLink)
             {
-                //Debug.Log("Death link received");
-                DeathLinkPatch.deathMsg = deathLinkObject.Cause == null ? $"{deathLinkObject.Source} died. Point and laugh." : $"{deathLinkObject.Cause}";
-                DeathLinkPatch.isDeadFromDeathLink = true;
-
+                Plugin.Logger.LogInfo("Received death link");
+                DeathLinkPatch.playerWhoDied = deathLinkObject.Source;
+                DeathLinkPatch.awaitingDeathLink = true;
             }
-        }*/
+        }
 
-        public void InitEnergyLink() 
+        internal bool DeathLinkEnabled()
         {
-            if (energyLinkService == null) 
-            {
-				energyLinkService = session.CreateEnergyLinkService();
-                try {
-                    energyLinkService.EnableEnergyLink();
-                }
-                catch (Exception e) {
-                    Debug.Log(e.GetBaseException().Message);
-                }
-            }
-            //Debug.Log("Called InitEnergyLink");
-		}
+            return (Plugin.BoundConfig.OverrideMWDeathlink.Value && Plugin.BoundConfig.Deathlink.Value) || (!Plugin.BoundConfig.OverrideMWDeathlink.Value && (bool)Plugin.connection.slotData["death_link"]);
+        }
 
-        public void DeleteEnergyLink() 
+        // could put something here called TickAPActions that patches RunManager.Update and emits an event every few seconds
+
+        internal void TickUpdate(RunManager __instance)
         {
-            if (energyLinkService != null) 
-            {
-                energyLinkService.DisableEnergyLink();
-                energyLinkService = null;
-            }
-			//Debug.Log("Called DeleteEnergyLink");
-		}
-
-        /*
-        public void SendEnergyLink(EnergyLink energyLink) {
-			energyLinkService.SendEnergyLink(socket, energyLink);
-		}
-        */
-	}
+            if (!connected) return;
+            TickInLevel.Invoke(__instance);
+        }
+    }
 }

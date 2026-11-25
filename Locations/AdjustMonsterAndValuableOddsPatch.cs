@@ -60,11 +60,11 @@ namespace RepoAP.Locations
             }
         }
     }
-    [HarmonyPatch(typeof(ValuableDirector), "Spawn")]  // LevelGenerator.Generate performs all steps of generation. In the valuables phase, it calls ValuableDirector.SetupHost
+    [HarmonyPatch(typeof(ValuableDirector), nameof(ValuableDirector.SpawnValuable))]  // LevelGenerator.Generate performs all steps of generation. In the valuables phase, it calls ValuableDirector.SetupHost
     class AdjustValuableOddsPatch
     {
         [HarmonyPrefix]
-        static void ReplaceFoundValuableWithChance(ref ValuableDirector __instance, ref PrefabRef _valuable, ref ValuableVolume _volume, ref string _path)
+        static void ReplaceFoundValuableWithChance(ref ValuableDirector __instance, ref PrefabRef _valuable, ref ValuableVolume _volume)
         {
             bool willReplaceValuable = UnityEngine.Random.Range(0, 100) < Mathf.Clamp(Plugin.BoundConfig.ValuableSubstitutionChance.Value, 0, 100);
             var volumeType = _volume.VolumeType;
@@ -86,7 +86,8 @@ namespace RepoAP.Locations
                 APSave.WasValuableGathered(_valuable.PrefabName))
             {
                 string nameBefore = realValuable.PrefabName;
-                List<PrefabRef> unfoundValuables = [.. ((List<PrefabRef>)AccessTools.Field(typeof(ValuableDirector), valuableGroup).GetValue(__instance))
+                // we can do this programmatically if we don't publicize
+                List<PrefabRef> unfoundValuables = [.. ((List<PrefabRef>)AccessTools.Field(typeof(ValuableDirector), valuableGroup).GetValue(__instance)) 
                     .Where(prefab => prefab != realValuable && !(prefab.PrefabName.Contains("Pelly") ? 
                         APSave.WasPellyGathered(prefab.PrefabName, RunManager.instance.levelCurrent.name) : 
                         APSave.WasValuableGathered(prefab.PrefabName)))];
