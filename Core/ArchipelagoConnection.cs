@@ -569,5 +569,32 @@ namespace RepoAP
             if (!connected) return;
             TickInLevel.Invoke(__instance);
         }
+
+        public void InitEnergyLink() 
+        {
+            if (energyLinkService == null) 
+            {
+                energyLinkService = session.CreateEnergyLinkService();
+                energyLinkService.EnableEnergyLink();
+            }
+            //Debug.Log("Called InitEnergyLink");
+		}
+
+        public void DeleteEnergyLink() 
+        {
+            if (energyLinkService != null) 
+            {
+                energyLinkService.DisableEnergyLink();
+                energyLinkService = null;
+            }
+			//Debug.Log("Called DeleteEnergyLink");
+		}
+
+        /*
+        public void SendEnergyLink(EnergyLink energyLink) {
+			energyLinkService.SendEnergyLink(socket, energyLink);
+		}
+        */
+        
     }
 }
