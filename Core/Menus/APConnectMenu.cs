@@ -15,7 +15,7 @@ using UnityEngine;
 namespace RepoAP
 {
 	[HarmonyPatch(typeof(MainMenuOpen),"Start")]
-    class APConnectMenu
+    class MainMenuOpenStartPatch
     {
 		[HarmonyPrefix]
         static void Prefix()
@@ -41,7 +41,7 @@ namespace RepoAP
 
 				MenuAPI.CreateREPOButton("Archipelago", () => 
 				{
-					MenuBuilder.BuildPopup();
+					APConnectMenuBuilder.BuildPopup();
 				}, parent, new Vector2(145f, 22f));
 				//repoPage.maskPadding = new Padding(left: 0, top: 0, right: 0, bottom: 0);
 				//Closes this page
@@ -58,7 +58,7 @@ namespace RepoAP
 		}
     }
 
-	public static class MenuBuilder
+	public static class APConnectMenuBuilder
     {
 		public static void BuildPopup()
 		{

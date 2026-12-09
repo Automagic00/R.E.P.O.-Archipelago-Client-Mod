@@ -8,9 +8,10 @@ using System.Threading.Tasks;
 using UnityEngine;
 using static ModulePropSwitch;
 using static RepoAP.Plugin;
-using static RepoAP.Core.EnergyLink;
 using Archipelago.MultiClient.Net.Packets;
+using Archipelago.MultiClient.Net.Enums;
 using RepoAP.Core;
+using RepoAP.APLinks;
 
 namespace RepoAP {
     /*[HarmonyPatch(typeof(ExtractionPoint), "HaulGoalSet")]
@@ -56,22 +57,32 @@ namespace RepoAP {
             if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) {
                 if (Input.GetKeyDown(KeyCode.F1)) {
                     Debug.Log("Shift + F1 Pressed");
-                    Plugin.connection.InitEnergyLink();
+                    EnergyUtils.InitEnergyUtils(Plugin.GetConnection().session);
                 }
                 else if (Input.GetKeyDown(KeyCode.F2)) {
                     Debug.Log("Shift + F2 Pressed");
-                    Plugin.connection.DeleteEnergyLink();
+                    EnergyUtils.TeardownEnergyUtils(Plugin.GetConnection().session);
                 }
                 else if (Input.GetKeyDown(KeyCode.F3)) {
                     Debug.Log("Shift + F3 Pressed");
-                    if (Plugin.connection?.energyLinkService != null) {
-                        RepoAP.Core.EnergyLink energyLink = new Core.EnergyLink(5, 1, "Another Player", "Debug Test");
-                        //Plugin.connection.energyLinkService.SendEnergyLink(energyLink);
-
-                        Plugin.connection.energyLinkService.OnPacketReceived(Plugin.connection.energyLinkService.DebugGetAsBouncedPacket(energyLink));
-
-					}
                 }
+                else if (Input.GetKeyDown(KeyCode.F4)) {
+                    Debug.Log("Shift + F4 Pressed");
+                    EnergyUtils.AddEnergyToTruck(10);
+                }
+                else if (Input.GetKeyDown(KeyCode.F5)) {
+                    EnergyUtils.DEBUG_SetTruckEnergy_DataStorage(50);
+                }
+                else if (Input.GetKeyDown(KeyCode.F6)) {
+                    EnergyUtils.DEBUG_SetTruckEnergy_LocalClient(50);
+                }
+                else if (Input.GetKeyDown(KeyCode.F7)) {
+                    EnergyLink.DEBUG_SetGlobalBankEnergy_DataStorage(50);
+                }
+                else if (Input.GetKeyDown(KeyCode.F8)) {
+                    EnergyLink.DEBUG_SetGlobalBankEnergy_LocalClient(50);
+                }
+
             }
             else {
                 if (Input.GetKeyDown(KeyCode.F1)) {

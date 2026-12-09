@@ -14,6 +14,7 @@ using Archipelago.MultiClient.Net.Packets;
 using MenuLib.MonoBehaviors;
 using Newtonsoft.Json.Linq;
 using RepoAP.Core;
+using RepoAP.APLinks;
 using UnityEngine;
 
 namespace RepoAP
@@ -22,7 +23,7 @@ namespace RepoAP
     {
         public REPOPopupPage connectingPage;
         
-        public ArchipelagoSession session;
+        public ArchipelagoSession session = null;
         public IEnumerator<bool> incomingItemHandler;
         public IEnumerator<bool> outgoingItemHandler;
         public IEnumerator<bool> checkItemsReceived;
@@ -38,7 +39,6 @@ namespace RepoAP
 
         public Dictionary<string, object> slotData;
         public DeathLinkService deathLinkService;
-        public EnergyLinkService energyLinkService;
         public int ItemIndex = 0;
         private ConcurrentQueue<(ItemInfo NetworkItem, int index)> incomingItems;
         private ConcurrentQueue<SerializableItemInfo> outgoingItems;
@@ -59,7 +59,6 @@ namespace RepoAP
             public float time { get; }
 
         }
-
 
         public bool connected
         {
@@ -110,6 +109,10 @@ namespace RepoAP
 
                     slotData = LoginSuccess.SlotData;
 
+                    GameObject dispatcherObject = new GameObject("MainThreadDispatcher");
+                    UnityEngine.Object.DontDestroyOnLoad(dispatcherObject);
+                    dispatcherObject.AddComponent<MainThreadDispatcher>();
+
                     Plugin.Logger.LogInfo("Successfully connected to Archipelago Multiworld server!");
                     string version = slotData.TryGetValue("world_version", out object ver_str) ? (string)ver_str : "";
                     Plugin.Logger.LogInfo($"Mod version is '{MyPluginInfo.PLUGIN_VERSION}'. Apworld version is '{version}'.");
@@ -122,8 +125,8 @@ namespace RepoAP
                             messageItems.Enqueue(md);
                         }
 
-                        deathLinkService = session.CreateDeathLinkService();
-
+                    //TODO Move this to death link file
+                    deathLinkService = session.CreateDeathLinkService();
                     deathLinkService.OnDeathLinkReceived += HandleIncomingDeathlink;
 
                     TickInLevel += DeathLinkPatch.ReceiveDeathLinkPatch;
@@ -134,10 +137,7 @@ namespace RepoAP
                         deathLinkService.EnableDeathLink();
                     }
 
-                        if (Plugin.connection?.slotData?.ContainsKey("EnergyLink") == true) 
-                        {
-                            InitEnergyLink();
-                        }
+                    EnergyUtils.InitEnergyUtils(session);
 
                     session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-levelsCompleted"].Initialize(0);
                     session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-pellysGathered"].Initialize(new List<string>());
@@ -183,7 +183,7 @@ namespace RepoAP
                     }
 
                     connectingPage.ClosePage(false);
-                    MenuBuilder.BuildPopup();
+                    APConnectMenuBuilder.BuildPopup();
                 }
             }
             catch (Exception e) 
@@ -227,7 +227,7 @@ namespace RepoAP
         {
             try
             {
-                if (session != null)
+                if (connected)
                 {
                     session.Socket.DisconnectAsync();
                     session = null;
@@ -239,6 +239,7 @@ namespace RepoAP
                 incomingItems = new ConcurrentQueue<(ItemInfo NetworkItem, int ItemIndex)>();
                 outgoingItems = new ConcurrentQueue<SerializableItemInfo>();
                 deathLinkService = null;
+                EnergyUtils.TeardownEnergyUtils(session);
                 slotData = null;
                 ItemIndex = 0;
                 TickInLevel -= DeathLinkPatch.ReceiveDeathLinkPatch;
@@ -246,13 +247,11 @@ namespace RepoAP
                 //Locations.CheckedLocations.Clear();
                 //ItemLookup.ItemList.Clear();
 
-                DeleteEnergyLink();
-
                 Plugin.Logger.LogInfo("Disconnected from Archipelago");
             }
             catch
             {
-                Plugin.Logger.LogError("Encountered an error disconnecting from Archipelago!");
+                Plugin.Logger.LogError("Encountered an error disconnecting from Archipelago: {ex}");
             }
         }
 
@@ -569,32 +568,5 @@ namespace RepoAP
             if (!connected) return;
             TickInLevel.Invoke(__instance);
         }
-
-        public void InitEnergyLink() 
-        {
-            if (energyLinkService == null) 
-            {
-                energyLinkService = session.CreateEnergyLinkService();
-                energyLinkService.EnableEnergyLink();
-            }
-            //Debug.Log("Called InitEnergyLink");
-		}
-
-        public void DeleteEnergyLink() 
-        {
-            if (energyLinkService != null) 
-            {
-                energyLinkService.DisableEnergyLink();
-                energyLinkService = null;
-            }
-			//Debug.Log("Called DeleteEnergyLink");
-		}
-
-        /*
-        public void SendEnergyLink(EnergyLink energyLink) {
-			energyLinkService.SendEnergyLink(socket, energyLink);
-		}
-        */
-        
     }
 }

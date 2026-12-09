@@ -5,7 +5,9 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using HarmonyLib;
+using RepoAP.APLinks;
 using UnityEngine;
+using Archipelago.MultiClient.Net.Enums;
 
 namespace RepoAP
 {
@@ -45,6 +47,8 @@ namespace RepoAP
 
 				foreach (ItemAttributes shopping in ShopManager.instance.shoppingList)
 				{
+                    //Plugin.Logger.LogDebug("Item Name is: " + shopping.item.name);
+                    //Plugin.Logger.LogDebug("Item Type is: " + shopping.item.itemType);
                     if (!shopping || !shopping.GetComponent<PhysGrabObject>() || SemiFunc.StatGetRunCurrency() - shopping.value < 0)
                     {
                         continue;
@@ -63,6 +67,18 @@ namespace RepoAP
                         }
                         //StatsManager.instance.ItemPurchase(itemAttributes.item.itemAssetName);
                     }
+                    
+                    // Energy Crystals purchases are taken care of by Energy Utils
+                    else if(shopping.item.itemType == SemiFunc.itemType.power_crystal)
+                    {
+                        if (!SemiFunc.IsMasterClientOrSingleplayer()) 
+                            continue;
+
+                        //Energy Crystals contain 10 energy units each
+                        EnergyUtils.AddEnergyToTruck(10);
+
+                    }
+
                     //Otherwise purchase as normal
                     else
                     {
@@ -73,14 +89,7 @@ namespace RepoAP
                     {
                         StatsManager.instance.AddItemsUpgradesPurchased(shopping.item.name);
                     }
-                    if (shopping.item.itemType == SemiFunc.itemType.power_crystal)
-                    {
-                        StatsManager.instance.runStats["chargingStationChargeTotal"] += 17;
-                        if (StatsManager.instance.runStats["chargingStationChargeTotal"] > 100)
-                        {
-                            StatsManager.instance.runStats["chargingStationChargeTotal"] = 100;
-                        }
-                    }
+
                     shopping.GetComponent<PhysGrabObject>().DestroyPhysGrabObject();
                     list.Add(shopping);
                 }
