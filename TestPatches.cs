@@ -45,7 +45,7 @@ namespace RepoAP {
         }
     }*/ 
 
-
+/*
     // Player must be spawned in for these to work. If there's no player (i.e. you're in a title or loading screen)
     // these will do nothing
 
@@ -142,7 +142,8 @@ namespace RepoAP {
             #endif
         }
     }
-    
+*/
+
     class DebugCommands
     {
         internal static void RegisterDebugCommands()

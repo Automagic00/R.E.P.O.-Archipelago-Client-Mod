@@ -14,25 +14,31 @@ namespace RepoAP
 
 			REPOPopupPage repoPage = MenuAPI.CreateREPOPopupPage("Link Services", REPOPopupPage.PresetSide.Right, shouldCachePage: false, pageDimmerVisibility: true, spacing: 1.5f);
 			
-			repoPage.AddElement(parent => MenuAPI.CreateREPOButton("Damage Link", () =>
+			/*
+            repoPage.AddElement(parent => MenuAPI.CreateREPOButton("Damage Link", () =>
 			{
                 repoPage.ClosePage(false);
 				//BuildNextPopup();
 			}, parent, new Vector2(startingX, currY)));
+            */
             currY += spacingY;
 
+            /*
             repoPage.AddElement(parent => MenuAPI.CreateREPOButton("Stamina Link", () =>
 			{
                 repoPage.ClosePage(false);
 				//BuildNextPopup();
 			}, parent, new Vector2(startingX, currY)));
+            */
             currY += spacingY;
 
+            /*
             repoPage.AddElement(parent => MenuAPI.CreateREPOButton("Ring Link", () =>
 			{
                 repoPage.ClosePage(false);
 				//BuildNextPopup();
 			}, parent, new Vector2(startingX, currY)));
+            */
             currY += spacingY;
 
             repoPage.AddElement(parent => MenuAPI.CreateREPOButton("Energy Link", () =>
@@ -42,18 +48,22 @@ namespace RepoAP
 			}, parent, new Vector2(startingX, currY)));
             currY += spacingY;
 
+            /*
             repoPage.AddElement(parent => MenuAPI.CreateREPOButton("Death Link", () =>
 			{
                 repoPage.ClosePage(false);
 				//BuildNextPopup();
 			}, parent, new Vector2(startingX, currY)));
+            */
             currY += spacingY;
 
+            /*
             repoPage.AddElement(parent => MenuAPI.CreateREPOButton("Trap Link", () =>
 			{
                 repoPage.ClosePage(false);
 				//BuildNextPopup();
 			}, parent, new Vector2(startingX, currY)));
+            */
             
             repoPage.AddElement(parent => MenuAPI.CreateREPOButton("<size=16>Back", () =>
 			{

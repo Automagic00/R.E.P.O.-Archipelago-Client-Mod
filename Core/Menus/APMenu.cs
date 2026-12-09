@@ -23,32 +23,40 @@ namespace RepoAP
 			repoPage.AddElement(parent => MenuAPI.CreateREPOLabel("<size=12><color=#00ad2e>Connected as: " + Plugin.apSlot, parent, new Vector2(startingX + 10f, currY)));
 			currY += spacingY + 5f;
             
+            /*
             repoPage.AddElement(parent => MenuAPI.CreateREPOButton("Map Selection", () =>
 			{
                 repoPage.ClosePage(false);
 				//BuildNextPopup();
 			}, parent, new Vector2(startingX, currY)));
+            */
             currY += spacingY;
 
+            /*
             repoPage.AddElement(parent => MenuAPI.CreateREPOButton("Checks List", () =>
 			{
                 repoPage.ClosePage(false);
 				//BuildNextPopup();
 			}, parent, new Vector2(startingX, currY)));
+            */
             currY += spacingY;
 
+            /*
             repoPage.AddElement(parent => MenuAPI.CreateREPOButton("Items Received", () =>
 			{
                 repoPage.ClosePage(false);
 				//BuildNextPopup();
 			}, parent, new Vector2(startingX, currY)));
+            */
             currY += spacingY;
 
+            /*
             repoPage.AddElement(parent => MenuAPI.CreateREPOButton("AP Settings", () =>
 			{
                 repoPage.ClosePage(false);
 				//BuildNextPopup();
 			}, parent, new Vector2(startingX, currY)));
+            */
             currY += spacingY;
 
             repoPage.AddElement(parent => MenuAPI.CreateREPOButton("Link Services", () =>
@@ -58,11 +66,13 @@ namespace RepoAP
 			}, parent, new Vector2(startingX, currY)));
             currY += spacingY;
 
+            /*
             repoPage.AddElement(parent => MenuAPI.CreateREPOButton("Player Stats", () =>
 			{
                 repoPage.ClosePage(false);
 				//BuildNextPopup();
 			}, parent, new Vector2(startingX, currY)));
+            */
             
             repoPage.AddElement(parent => MenuAPI.CreateREPOButton("<size=16>Back", () =>
 			{
