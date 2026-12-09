@@ -11,6 +11,14 @@ namespace RepoAP.APLinks
     {
         public static bool clientTakingLinkedDamage = false;
 
+        public static void TriggerDamageLinkEffect(DamageLink damageLink)
+        {
+            MainThreadDispatcher.Enqueue(() =>
+            {
+                DealDamageLinkDamage(damageLink);
+            });
+        }
+
         public static void DealDamageLinkDamage(DamageLink damageLink)
         {
             if (!SemiFunc.IsMasterClientOrSingleplayer() || (!SemiFunc.RunIsLevel() && !SemiFunc.RunIsShop()) || SemiFunc.IsLevelArena(RunManager.instance.levelPrevious)) return;
