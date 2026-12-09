@@ -12,7 +12,7 @@ namespace RepoAP {
             Actions.Enqueue(action);
         }
 
-        private void ProcessEvents()
+        private void Update()
         {
             while (Actions.TryDequeue(out Action action))
             {

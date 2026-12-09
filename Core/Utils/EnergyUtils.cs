@@ -11,7 +11,7 @@ namespace RepoAP.APLinks {
 	public class EnergyUtils
 	{
         public static string LocalEnergyDataStorageKey = Plugin.apSlot + "-Energy";
-		private static int CachedTruckEnergyCharge = 0; // cached values to prevent deadlocks from the callback threads
+		private static int CachedTruckEnergyCharge = 0; // cached values to prevent timeouts
 		
 		internal static void InitEnergyUtils(ArchipelagoSession session) 
         {
@@ -51,9 +51,7 @@ namespace RepoAP.APLinks {
 		public static void OnTruckEnergyUpdatedExternallyCallback(JToken originalValue, JToken newValue, Dictionary<string, JToken> additionalArguments)
 		{
 			// Currently the only real way this gets called is two people playing on the same slot
-			// But I'm leaving it in for the possibility of making traps and fun bits later
-
-			Plugin.Logger.LogDebug("OnTruckEnergyUpdatedExternallyCallback called");
+			// but I'm leaving it in for the possibility of making traps and fun bits later
 
 			// Callback is received on an AP side thread, send this to the Main Thread so we don't block
 			MainThreadDispatcher.Enqueue(() =>
@@ -61,9 +59,8 @@ namespace RepoAP.APLinks {
 				if(EnergyUtils.CachedTruckEnergyCharge == newValue.ToObject<int>())
 					return;
 
-				//Plugin.Logger.LogDebug("Truck Energy value updated from outside source, running callback");
-				Plugin.Logger.LogInfo("Truck Energy value updated from outside source, running callback");
-
+				Plugin.Logger.LogDebug("Truck Energy value updated from outside source, running callback");
+				
 				EnergyUtils.CachedTruckEnergyCharge = newValue.ToObject<int>();
 				
 				EnergyLinkMenuBuilder.UpdateAllText();
@@ -141,16 +138,15 @@ namespace RepoAP.APLinks {
 		internal static bool AddEnergyToTruck(int amount)
 		{
 			// AddEnergy is for energy changes from local client updates
-
-			int currEnergy = RepoAP.Plugin.connection.session.DataStorage[EnergyUtils.LocalEnergyDataStorageKey].To<int>();
+			int updatedEnergy = EnergyUtils.CachedTruckEnergyCharge + amount;
 
 			// Value cannot go negative
-			if(currEnergy + amount < 0 )
+			if(updatedEnergy < 0 )
 				return false;
 
 			// This will prevent the DataStorage callback from doing a second update in that thread, which could cause deadlocks
-			EnergyUtils.CachedTruckEnergyCharge = currEnergy  + amount;
-			RepoAP.Plugin.connection.session.DataStorage[EnergyUtils.LocalEnergyDataStorageKey] += amount;
+			EnergyUtils.CachedTruckEnergyCharge = updatedEnergy;
+			RepoAP.Plugin.connection.session.DataStorage[EnergyUtils.LocalEnergyDataStorageKey] = updatedEnergy;
 
 			// Update visuals
 			EnergyLinkMenuBuilder.UpdateAllText();

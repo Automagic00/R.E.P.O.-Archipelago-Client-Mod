@@ -9,7 +9,7 @@ namespace RepoAP.APLinks {
 	{
         public static string GlobalBankDataStorageKey;
 
-		private static BigInteger CachedGlobalBankEnergyCharge = 0; // cached values to prevent deadlocks from the callback threads
+		private static BigInteger CachedGlobalBankEnergyCharge = 0; // cached values to prevent timeouts
 		
 		internal static void InitEnergyLink(ArchipelagoSession session) 
         {
@@ -47,17 +47,14 @@ namespace RepoAP.APLinks {
 
 		public static void OnGlobalBankEnergyUpdatedExternallyCallback(JToken originalValue, JToken newValue, Dictionary<string, JToken> additionalArguments)
 		{
-			Plugin.Logger.LogDebug("OnGlobalBankEnergyUpdatedExternallyCallback called");
-
             // Callback is received on an AP side thread, send this to the Main Thread so we don't block
 			MainThreadDispatcher.Enqueue(() =>
 			{
 				if(EnergyLinkUtils.CachedGlobalBankEnergyCharge == newValue.ToObject<BigInteger>())
 					return;
 
-				//Plugin.Logger.LogDebug("Global Bank Energy value updated from outside source, running callback");
-				Plugin.Logger.LogInfo("Global Bank Energy value updated from outside source, running callback");
-
+				Plugin.Logger.LogDebug("Global Bank Energy value updated from outside source, running callback");
+				
 				// Data Store is in Python and not limited to a size in bits. It can get huge
 				EnergyLinkUtils.CachedGlobalBankEnergyCharge = newValue.ToObject<BigInteger>();
 				
@@ -90,11 +87,11 @@ namespace RepoAP.APLinks {
 				return false;
 			}
 
-			BigInteger currEnergy = RepoAP.Plugin.connection.session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey].To<BigInteger>();
+			BigInteger updatedEnergy = EnergyLinkUtils.CachedGlobalBankEnergyCharge + ConvertREPOEnergyToAPEnergy(amount);
 
 			// This will prevent the DataStorage callback from doing a second update in that thread, which could cause deadlocks
-			EnergyLinkUtils.CachedGlobalBankEnergyCharge = currEnergy  + ConvertREPOEnergyToAPEnergy(amount);
-			RepoAP.Plugin.connection.session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey] += ConvertREPOEnergyToAPEnergy(amount);
+			EnergyLinkUtils.CachedGlobalBankEnergyCharge = updatedEnergy;
+			RepoAP.Plugin.connection.session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey] = updatedEnergy;
 
 			// Update visuals
 			EnergyLinkMenuBuilder.UpdateAllText();
