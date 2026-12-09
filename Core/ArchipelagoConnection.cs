@@ -129,8 +129,8 @@ namespace RepoAP
                     DeathLinkUtils.InitDeathLink(session);
                     EnergyUtils.InitEnergyUtils(session);
 
-                    damageLinkService = new DamageLinkService(session.Socket, session.ConnectionInfo);
-                    damageLinkService.OnDamageLinkReceived += DamageLinkHandler.DealDamageLinkDamage;
+                damageLinkService = new DamageLinkService(session.Socket, session.ConnectionInfo);
+                damageLinkService.OnDamageLinkReceived += DamageLinkHandler.TriggerDamageLinkEffect;
 
                     TickInLevel += TrapHandler.UseTrapPatch;
 
