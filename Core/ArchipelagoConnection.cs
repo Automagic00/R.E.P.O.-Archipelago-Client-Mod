@@ -42,6 +42,7 @@ namespace RepoAP
         private ConcurrentQueue<(ItemInfo NetworkItem, int index)> incomingItems;
         private ConcurrentQueue<SerializableItemInfo> outgoingItems;
         private ConcurrentQueue<messageData> messageItems;
+        private ConcurrentQueue<Action> linkActions = [];
 
         private struct messageData
         {
@@ -563,6 +564,26 @@ namespace RepoAP
         {
             if (!connected) return;
             TickInLevel.Invoke(__instance);
+        }
+
+        internal void AddEventToQueue(Action action)
+        {
+            linkActions.Enqueue(action);
+        }
+
+        internal void ProcessLinkEvents()
+        {
+            while (linkActions.TryDequeue(out Action action))
+            {
+                try
+                {
+                    action.Invoke();
+                }
+                catch (Exception ex)
+                {
+                    Plugin.Logger.LogError($"An error occurred when invoking a linked event on the main thread:\n{ex}");
+                }
+            }
         }
     }
 }
