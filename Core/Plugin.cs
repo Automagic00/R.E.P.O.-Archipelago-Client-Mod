@@ -145,6 +145,7 @@ namespace RepoAP
         {
             if (Plugin.connection == null) return;
             Plugin.ProcessItems();
+            Plugin.connection.ProcessLinkEvents();
         }
     }
 }

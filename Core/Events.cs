@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace RepoAP.Core
 {
-    public delegate void TickEventHandler(RunManager __instance);
+    public delegate void TickEventHandler();
 
     [HarmonyPatch(typeof(RunManager), "Update")]
     internal class Events

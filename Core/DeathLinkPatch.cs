@@ -6,6 +6,7 @@ using System.Linq;
 using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
+using Archipelago.MultiClient.Net.BounceFeatures.DeathLink;
 using HarmonyLib;
 using Photon.Realtime;
 using RepoAP.Items;
@@ -17,8 +18,6 @@ namespace RepoAP.Core
     internal class DeathLinkPatch
     {
         //public static string deathMsg;
-        public static string playerWhoDied;
-        public static bool awaitingDeathLink = false;
         public static bool isDeadFromDeathLink = false;
         public static List<string> playersWithActiveDeathCountdown = [];   // this is to prevent multiple deathlinks stacking on one player
 
@@ -69,14 +68,10 @@ namespace RepoAP.Core
         /**
          * When a deathlink is received, either restart the level (singleplayer) or posess a random player and start a death countdown (multiplayer)
          */
-        internal static void ReceiveDeathLinkPatch(RunManager __instance)
+        internal static void ProcessIncomingDeathLink(DeathLink deathLinkObject)
         {
-            if (!SemiFunc.IsMasterClientOrSingleplayer() || !awaitingDeathLink) return;
-            if (__instance.allPlayersDead || SemiFunc.MenuLevel() || RunManager.instance.levelCurrent == RunManager.instance.levelLobby)
-            {
-                awaitingDeathLink = false;
-                return; 
-            }
+            if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
+            if (RunManager.instance.allPlayersDead || SemiFunc.MenuLevel() || RunManager.instance.levelCurrent == RunManager.instance.levelLobby) return; 
             if (SemiFunc.IsMultiplayer() && GameDirector.instance.PlayerList.Count > 1)
             {
                 Plugin.Logger.LogDebug("Running multiplayer deathlink");
@@ -85,7 +80,6 @@ namespace RepoAP.Core
                 if (candidatePlayers.Count <= 0)
                 {
                     Plugin.Logger.LogDebug("No deathlink candidates");
-                    awaitingDeathLink = false;
                     return;
                 }
                 Plugin.Logger.LogDebug($"Found {candidatePlayers.Count} deathlink candidate(s)");
@@ -96,16 +90,15 @@ namespace RepoAP.Core
                 if (steamIdOfChosenPlayer == PlayerAvatar.instance.steamID)
                 {
                     Plugin.Logger.LogDebug("Candidate was me. Starting deathlink countdown");
-                    PosessDeathlink(playerWhoDied, steamIdOfChosenPlayer);  // will eventually need to send deathlink info here if we want to get creative with death messages
+                    PosessDeathlink(deathLinkObject.Source, steamIdOfChosenPlayer);
                 }
                 else
                 {
                     Plugin.Logger.LogDebug($"Candidate was not me. Starting countdown for player with steam id {idOfChosenPlayer}");
-                    Plugin.customRPCManager.CallSendClientDeathLink(Plugin.customRPCManagerObject, playerWhoDied, steamIdOfChosenPlayer);
+                    Plugin.customRPCManager.CallSendClientDeathLink(Plugin.customRPCManagerObject, deathLinkObject.Source, steamIdOfChosenPlayer);
                 }
                 
                 playersWithActiveDeathCountdown.Add(steamIdOfChosenPlayer);
-                awaitingDeathLink = false;
                 if (candidatePlayers.Count <= 1)
                     isDeadFromDeathLink = true;
             }
@@ -114,12 +107,11 @@ namespace RepoAP.Core
                 Plugin.Logger.LogDebug("Running singleplayer deathlink");
                 if (SemiFunc.RunIsShop()) RunManager.instance.ChangeLevel(false, false, _changeLevelType: RunManager.ChangeLevelType.Shop);
                 else RunManager.instance.ChangeLevel(false, false, _changeLevelType: RunManager.ChangeLevelType.RunLevel);
-                awaitingDeathLink = false;
                 DeathLinkFinished("it doesn't matter what goes here because playersWithActiveDeathCountdown isn't checked in singleplayer");
             }
 
         }
-        // test code for use with UnityExplorer: RepoAP.Core.DeathLinkPatch.PosessDeathlink("JazzMatt", 0);
+        
         /**
          * Handles the deathlink countdown and self destruct sequence
          */
@@ -170,7 +162,7 @@ namespace RepoAP.Core
             };
                 ChatManager.instance.PossessChat(ChatManager.PossessChatID.SelfDestruct, deathCountdownEndStrings[UnityEngine.Random.Range(0, deathCountdownEndStrings.Count)], 2f, Color.red, sendInTaxmanChat: true, sendInTaxmanChatEmojiInt: 2);
                 ChatManager.instance.PossessChat(ChatManager.PossessChatID.SelfDestruct, "", 2f, Color.red, eventExecutionAfterMessageIsDone: eventExecutionAfterMessageIsDone);
-                ChatManager.instance.PossessChatScheduleEnd();  // this produces an error in singleplayer
+                ChatManager.instance.PossessChatScheduleEnd();  // fyi: this produces an error in singleplayer
             }
             catch (NullReferenceException e)    // parts of the ChatManager can be null in singleplayer and in a few edge cases
             {
