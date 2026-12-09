@@ -22,7 +22,7 @@ namespace RepoAP.Core
         // APLC uses an EventHandler that emits an event every 5 seconds in StartOfRound.Update
         // maybe we call deathlink from here, too?
 
-        internal static void UseTrapPatch(RunManager __instance)
+        internal static void UseTrapPatch()
         {
             // we may want to use an event-driven approach later. this is just a proof-of-concept
             float currentTime = Time.unscaledTime;

@@ -133,7 +133,6 @@ namespace RepoAP
 
                 deathLinkService.OnDeathLinkReceived += HandleIncomingDeathlink;
 
-                TickInLevel += DeathLinkPatch.ReceiveDeathLinkPatch;
                 TickInLevel += TrapHandler.UseTrapPatch;
 
                 if (DeathLinkEnabled())
@@ -239,7 +238,6 @@ namespace RepoAP
                 deathLinkService = null;
                 slotData = null;
                 ItemIndex = 0;
-                TickInLevel -= DeathLinkPatch.ReceiveDeathLinkPatch;
                 TickInLevel -= TrapHandler.UseTrapPatch;
                 //Locations.CheckedLocations.Clear();
                 //ItemLookup.ItemList.Clear();
@@ -545,12 +543,14 @@ namespace RepoAP
 
         public void HandleIncomingDeathlink(DeathLink deathLinkObject)
         {
-            if (SemiFunc.IsMasterClientOrSingleplayer() && !SemiFunc.MenuLevel() && !DeathLinkPatch.awaitingDeathLink)
+            AddEventToQueue(new Action(() =>
             {
-                Plugin.Logger.LogInfo("Received death link");
-                DeathLinkPatch.playerWhoDied = deathLinkObject.Source;
-                DeathLinkPatch.awaitingDeathLink = true;
-            }
+                if (SemiFunc.IsMasterClientOrSingleplayer() && !SemiFunc.MenuLevel())
+                {
+                    Plugin.Logger.LogInfo("Received death link");
+                    DeathLinkPatch.ProcessIncomingDeathLink(deathLinkObject);
+                }
+            }));
         }
 
         internal bool DeathLinkEnabled()
@@ -563,7 +563,7 @@ namespace RepoAP
         internal void TickUpdate(RunManager __instance)
         {
             if (!connected) return;
-            TickInLevel.Invoke(__instance);
+            TickInLevel.Invoke();
         }
 
         internal void AddEventToQueue(Action action)
