@@ -9,6 +9,7 @@ using UnityEngine;
 
 namespace RepoAP
 {
+    // AP Menu is on the escape menu
     public static class APMenuBuilder
     {
 		public static void BuildPopup()

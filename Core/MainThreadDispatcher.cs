@@ -2,20 +2,29 @@ using System;
 using System.Collections.Concurrent;
 using UnityEngine;
 
-public class MainThreadDispatcher : MonoBehaviour
-{
-    private static readonly ConcurrentQueue<Action> Actions = new();
-
-    public static void Enqueue(Action action)
+namespace RepoAP {
+    public class MainThreadDispatcher : MonoBehaviour
     {
-        Actions.Enqueue(action);
-    }
+        private static readonly ConcurrentQueue<Action> Actions = new();
 
-    private void Update()
-    {
-        while (Actions.TryDequeue(out Action action))
+        public static void Enqueue(Action action)
         {
-            action();
+            Actions.Enqueue(action);
+        }
+
+        private void ProcessEvents()
+        {
+            while (Actions.TryDequeue(out Action action))
+            {
+                try
+                {
+                    action();
+                }
+                catch (Exception ex)
+                {
+                    Plugin.Logger.LogError($"An error occurred when invoking a linked event on the main thread:\n{ex}");
+                }
+            }
         }
     }
 }

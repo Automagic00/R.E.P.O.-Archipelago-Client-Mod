@@ -38,7 +38,6 @@ namespace RepoAP
         public bool sentCollect = false;
 
         public Dictionary<string, object> slotData;
-        public DeathLinkService deathLinkService;
         public int ItemIndex = 0;
         private ConcurrentQueue<(ItemInfo NetworkItem, int index)> incomingItems;
         private ConcurrentQueue<SerializableItemInfo> outgoingItems;
@@ -127,16 +126,10 @@ namespace RepoAP
                         }
 
                     //TODO Move this to death link file
-                    deathLinkService = session.CreateDeathLinkService();
-                    deathLinkService.OnDeathLinkReceived += HandleIncomingDeathlink;
-
-                    TickInLevel += DeathLinkPatch.ReceiveDeathLinkPatch;
+                    
                     TickInLevel += TrapHandler.UseTrapPatch;
 
-                    if (DeathLinkEnabled())
-                    {
-                        deathLinkService.EnableDeathLink();
-                    }
+                    
 
                     EnergyUtils.InitEnergyUtils(session);
 
@@ -239,7 +232,7 @@ namespace RepoAP
                 //checkItemsReceived = null;
                 incomingItems = new ConcurrentQueue<(ItemInfo NetworkItem, int ItemIndex)>();
                 outgoingItems = new ConcurrentQueue<SerializableItemInfo>();
-                deathLinkService = null;
+                DeathLinkUtils.TeardownDeathLink();
                 EnergyUtils.TeardownEnergyUtils(session);
                 slotData = null;
                 ItemIndex = 0;
@@ -538,57 +531,12 @@ namespace RepoAP
             return serverData;
         }
 
-        public void SendDeathLink()
-        {
-            if (connected && SemiFunc.IsMasterClientOrSingleplayer() && DeathLinkEnabled())
-            {
-                deathLinkService.SendDeathLink(new DeathLink(session.Players.ActivePlayer.Name, $"{session.Players.ActivePlayer.Name} got scrapped by the Taxman."));
-            }
-        }
-
-        public void HandleIncomingDeathlink(DeathLink deathLinkObject)
-        {
-            AddEventToQueue(new Action(() =>
-            {
-                if (SemiFunc.IsMasterClientOrSingleplayer() && !SemiFunc.MenuLevel())
-                {
-                    Plugin.Logger.LogInfo("Received death link");
-                    DeathLinkPatch.ProcessIncomingDeathLink(deathLinkObject);
-                }
-            }));
-        }
-
-        internal bool DeathLinkEnabled()
-        {
-            return (Plugin.BoundConfig.OverrideMWDeathlink.Value && Plugin.BoundConfig.Deathlink.Value) || (!Plugin.BoundConfig.OverrideMWDeathlink.Value && (bool)Plugin.connection.slotData["death_link"]);
-        }
-
         // could put something here called TickAPActions that patches RunManager.Update and emits an event every few seconds
 
         internal void TickUpdate(RunManager __instance)
         {
             if (!connected) return;
             TickInLevel.Invoke();
-        }
-
-        internal void AddEventToQueue(Action action)
-        {
-            linkActions.Enqueue(action);
-        }
-
-        internal void ProcessLinkEvents()
-        {
-            while (linkActions.TryDequeue(out Action action))
-            {
-                try
-                {
-                    action.Invoke();
-                }
-                catch (Exception ex)
-                {
-                    Plugin.Logger.LogError($"An error occurred when invoking a linked event on the main thread:\n{ex}");
-                }
-            }
         }
     }
 }

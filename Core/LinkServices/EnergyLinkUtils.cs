@@ -5,7 +5,7 @@ using System.Numerics;
 
 namespace RepoAP.APLinks {
 
-	public class EnergyLink
+	public class EnergyLinkUtils
 	{
         public static string GlobalBankDataStorageKey;
 
@@ -15,11 +15,11 @@ namespace RepoAP.APLinks {
         {
 			GlobalBankDataStorageKey = "EnergyLink" + session.ConnectionInfo.Team.ToString();
                 
-            // Prevent duplicate subscriptions if initialized more than once.
-			session.DataStorage[EnergyLink.GlobalBankDataStorageKey].OnValueChanged -= OnGlobalBankEnergyUpdatedExternallyCallback;
-			session.DataStorage[EnergyLink.GlobalBankDataStorageKey].OnValueChanged += OnGlobalBankEnergyUpdatedExternallyCallback;
+            // Prevent duplicate subscriptions if initialized more than once
+			session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey].OnValueChanged -= OnGlobalBankEnergyUpdatedExternallyCallback;
+			session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey].OnValueChanged += OnGlobalBankEnergyUpdatedExternallyCallback;
 
-			session.DataStorage[EnergyLink.GlobalBankDataStorageKey].Initialize(0);
+			session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey].Initialize(0);
 			session.DataStorage[GlobalBankDataStorageKey].GetAsync().ContinueWith(task =>
 			{
 				CachedGlobalBankEnergyCharge = task.Result.ToObject<BigInteger>();
@@ -34,7 +34,7 @@ namespace RepoAP.APLinks {
 			if(session == null)
 				return;
 
-			session.DataStorage[EnergyLink.GlobalBankDataStorageKey].OnValueChanged -= OnGlobalBankEnergyUpdatedExternallyCallback;
+			session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey].OnValueChanged -= OnGlobalBankEnergyUpdatedExternallyCallback;
 
         }
 
@@ -52,14 +52,14 @@ namespace RepoAP.APLinks {
             // Callback is received on an AP side thread, send this to the Main Thread so we don't block
 			MainThreadDispatcher.Enqueue(() =>
 			{
-				if(EnergyLink.CachedGlobalBankEnergyCharge == newValue.ToObject<BigInteger>())
+				if(EnergyLinkUtils.CachedGlobalBankEnergyCharge == newValue.ToObject<BigInteger>())
 					return;
 
 				//Plugin.Logger.LogDebug("Global Bank Energy value updated from outside source, running callback");
 				Plugin.Logger.LogInfo("Global Bank Energy value updated from outside source, running callback");
 
 				// Data Store is in Python and not limited to a size in bits. It can get huge
-				EnergyLink.CachedGlobalBankEnergyCharge = newValue.ToObject<BigInteger>();
+				EnergyLinkUtils.CachedGlobalBankEnergyCharge = newValue.ToObject<BigInteger>();
 				
 				MainThreadDispatcher.Enqueue(EnergyLinkMenuBuilder.UpdateAllText);
 			});
@@ -73,7 +73,7 @@ namespace RepoAP.APLinks {
 			//Plugin.Logger.LogDebug("Bank currently has" + RepoAP.Plugin.connection.session.DataStorage[EnergyLinkUtils.EnergyLinkDataGlobalStorageKey].To<int>());
 
 			// Global value cannot go negative
-			if(EnergyLink.CachedGlobalBankEnergyCharge + ConvertREPOEnergyToAPEnergy(amount) < 0 )
+			if(EnergyLinkUtils.CachedGlobalBankEnergyCharge + ConvertREPOEnergyToAPEnergy(amount) < 0 )
 				return false;
 
 			return true;
@@ -90,11 +90,11 @@ namespace RepoAP.APLinks {
 				return false;
 			}
 
-			BigInteger currEnergy = RepoAP.Plugin.connection.session.DataStorage[EnergyLink.GlobalBankDataStorageKey].To<BigInteger>();
+			BigInteger currEnergy = RepoAP.Plugin.connection.session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey].To<BigInteger>();
 
 			// This will prevent the DataStorage callback from doing a second update in that thread, which could cause deadlocks
-			EnergyLink.CachedGlobalBankEnergyCharge = currEnergy  + ConvertREPOEnergyToAPEnergy(amount);
-			RepoAP.Plugin.connection.session.DataStorage[EnergyLink.GlobalBankDataStorageKey] += ConvertREPOEnergyToAPEnergy(amount);
+			EnergyLinkUtils.CachedGlobalBankEnergyCharge = currEnergy  + ConvertREPOEnergyToAPEnergy(amount);
+			RepoAP.Plugin.connection.session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey] += ConvertREPOEnergyToAPEnergy(amount);
 
 			// Update visuals
 			EnergyLinkMenuBuilder.UpdateAllText();
@@ -107,7 +107,7 @@ namespace RepoAP.APLinks {
 			if(!EnergyLinkEnabled())
 				return 0;
 
-			return EnergyLink.CachedGlobalBankEnergyCharge;
+			return EnergyLinkUtils.CachedGlobalBankEnergyCharge;
 		}
 	
 		internal static int ConvertAPEnergyToREPOEnergy(BigInteger apEnergy) {
@@ -123,12 +123,12 @@ namespace RepoAP.APLinks {
 		public static void DEBUG_SetGlobalBankEnergy_DataStorage(int amount)
         {
 			Plugin.Logger.LogDebug("Updating Global Data with: " + ConvertREPOEnergyToAPEnergy(amount));
-            RepoAP.Plugin.connection.session.DataStorage[EnergyLink.GlobalBankDataStorageKey] = ConvertREPOEnergyToAPEnergy(amount);
+            RepoAP.Plugin.connection.session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey] = ConvertREPOEnergyToAPEnergy(amount);
         }
 
         public static void DEBUG_SetGlobalBankEnergy_LocalClient(int amount)
         {
-			BigInteger convertedAmountBI = ConvertREPOEnergyToAPEnergy(amount) - EnergyLink.CachedGlobalBankEnergyCharge;
+			BigInteger convertedAmountBI = ConvertREPOEnergyToAPEnergy(amount) - EnergyLinkUtils.CachedGlobalBankEnergyCharge;
 			int convertedAmountI = ConvertAPEnergyToREPOEnergy(convertedAmountBI);
             Plugin.Logger.LogDebug("Updating Global Data with: " + convertedAmountBI);
 			AddEnergyToGlobalBank(convertedAmountI);

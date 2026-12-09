@@ -25,41 +25,47 @@ namespace RepoAP
             
             REPOPopupPage repoPage = MenuAPI.CreateREPOPopupPage("Energy Link", REPOPopupPage.PresetSide.Right, shouldCachePage: false, pageDimmerVisibility: true, spacing: 1.5f);
 
-            if (EnergyLink.EnergyLinkEnabled())
+            if(!EnergyLinkUtils.EnergyLinkEnabled())
             {
-                sliderValue = EnergyUtils.GetTruckEnergy();
-
+                repoPage.AddElement(parent => MenuAPI.CreateREPOLabel("<size=12><color=" + redColor + ">Disabled", parent, new Vector2(395f, 275f)));
+            }
+            else
+            {
                 repoPage.AddElement(parent =>
                 {
                     parentTransform = parent;
-                    MenuAPI.CreateREPOLabel("<size=12><color=" + greenColor + ">Enabled", parent, new Vector2(395f, 260f));
+                    MenuAPI.CreateREPOLabel("<size=12><color=" + greenColor + ">Enabled", parent, new Vector2(395f, 275f));
                 });
+            }
+            
+            if(!SemiFunc.RunIsLobby())
+            {
+                repoPage.AddElement(parent => MenuAPI.CreateREPOLabel("<size=12><color=" + redColor + ">You must be in the Tuck to use this menu", parent, new Vector2(395f, 260f)));
+            }
+            else
+            {
+                sliderValue = EnergyUtils.GetTruckEnergy();
 
-                repoPage.AddElement(parent => truckEnergyLabel = MenuAPI.CreateREPOLabel("placeholder text", parent, new Vector2(395f, 235f)));
+                repoPage.AddElement(parent => truckEnergyLabel = MenuAPI.CreateREPOLabel("placeholder text", parent, new Vector2(395f, 260f)));
 
-                repoPage.AddElement(parent => bankEnergyLabel = MenuAPI.CreateREPOLabel("placeholder text", parent, new Vector2(395f, 210f)));
+                repoPage.AddElement(parent => bankEnergyLabel = MenuAPI.CreateREPOLabel("placeholder text", parent, new Vector2(395f, 235f)));
                 
                 repoPage.AddElement(parent => MenuAPI.CreateREPOLabel("<size=9><color=" + greenColor + ">1 <color=" + whiteColor + ">REPO enery unit is <color=" + 
-                    greenColor + ">100 mil <color=" + whiteColor + ">AP energy units", parent, new Vector2(395f, 195f)));
+                    greenColor + ">100 mil <color=" + whiteColor + ">AP energy units", parent, new Vector2(395f, 220f)));
 
                 repoPage.AddElement(parent => MenuAPI.CreateREPOSlider("Desired Truck Energy", "<size=12>Less than your current will deposit, more will withdraw", 
-                    OnSliderValueChanged, parent, new Vector2(395f, 150f), 0, 100, EnergyUtils.GetTruckEnergy()));
+                    OnSliderValueChanged, parent, new Vector2(395f, 175f), 0, 100, EnergyUtils.GetTruckEnergy()));
 
                 repoPage.AddElement(parent => updateButton = MenuAPI.CreateREPOButton("placeholder text", () =>
                 {
                     ;
-                }, parent, new Vector2(585f, 120f)));
+                }, parent, new Vector2(585f, 145f)));
 
-                repoPage.AddElement(parent => withdrawWarningLabel = MenuAPI.CreateREPOLabel("", parent, new Vector2(395f, 100f)));
+                repoPage.AddElement(parent => withdrawWarningLabel = MenuAPI.CreateREPOLabel("", parent, new Vector2(395f, 125f)));
 
                 UpdateAllText();
             }
 
-            else
-            {
-                repoPage.AddElement(parent => MenuAPI.CreateREPOLabel("<size=12><color=" + greenColor + ">Disabled", parent, new Vector2(395f, 260f)));
-            }
-			
             repoPage.AddElement(parent => MenuAPI.CreateREPOButton("<size=16>Back", () =>
 			{
                 repoPage.ClosePage(false);
@@ -87,17 +93,17 @@ namespace RepoAP
 
         public static void UpdateAllText()
         {
-            if (!EnergyLink.EnergyLinkEnabled()) // Shouldn't happen but just in case
+            if (!EnergyLinkUtils.EnergyLinkEnabled()) // Shouldn't happen but just in case
                 return;
 
             if(truckEnergyLabel != null)
                 UnityEngine.Object.Destroy(truckEnergyLabel.gameObject);
 
-            truckEnergyLabel = MenuAPI.CreateREPOLabel("<size=12><color=" + whiteColor + ">Current Truck Energy: <size=20><color=" + goldColor + ">" + EnergyUtils.GetTruckEnergy(), parentTransform, new Vector2(395f, 235f));
+            truckEnergyLabel = MenuAPI.CreateREPOLabel("<size=12><color=" + whiteColor + ">Current Truck Energy: <size=20><color=" + goldColor + ">" + EnergyUtils.GetTruckEnergy(), parentTransform, new Vector2(395f, 260f));
 
             if(bankEnergyLabel != null)
                 UnityEngine.Object.Destroy(bankEnergyLabel.gameObject);
-            bankEnergyLabel = MenuAPI.CreateREPOLabel("<size=12><color=" + whiteColor + ">Global Bank Energy: <size=20><color=" + goldColor + ">" + EnergyLink.ConvertAPEnergyToREPOEnergy(EnergyLink.GetGlobalBankEnergy()), parentTransform, new Vector2(395f, 210f));
+            bankEnergyLabel = MenuAPI.CreateREPOLabel("<size=12><color=" + whiteColor + ">Global Bank Energy: <size=20><color=" + goldColor + ">" + EnergyLinkUtils.ConvertAPEnergyToREPOEnergy(EnergyLinkUtils.GetGlobalBankEnergy()), parentTransform, new Vector2(395f, 235f));
 
             if(updateButton != null)
                 UnityEngine.Object.Destroy(updateButton.gameObject);
@@ -110,26 +116,26 @@ namespace RepoAP
                 updateButton = MenuAPI.CreateREPOButton("<size=20><color=" + greenColor + ">Deposit", () =>
                 {
                     OnWithdrawDepositClicked();
-                }, parentTransform, new Vector2(585f, 120f));
+                }, parentTransform, new Vector2(585f, 145f));
 
             }
             else if(isWithdrawing())
             {
-                if(EnergyLink.CanAddEnergyToGlobalBank(EnergyUtils.GetTruckEnergy() - sliderValue))
+                if(EnergyLinkUtils.CanAddEnergyToGlobalBank(EnergyUtils.GetTruckEnergy() - sliderValue))
                 {
                     updateButton = MenuAPI.CreateREPOButton("<size=20><color=" + greenColor + ">Withdraw", () =>
                     {
                         OnWithdrawDepositClicked();
-                    }, parentTransform, new Vector2(585f, 120f));
+                    }, parentTransform, new Vector2(585f, 145f));
                 }
                 else
                 {
                     updateButton = MenuAPI.CreateREPOButton("<size=20><color=" + redColor + ">Withdraw", () =>
                     {
                         ;
-                    }, parentTransform, new Vector2(585f, 120f));
+                    }, parentTransform, new Vector2(585f, 145f));
 
-                    withdrawWarningLabel = MenuAPI.CreateREPOLabel("<size=16><color=" + redColor + ">Bank does not have enough funds", parentTransform, new Vector2(395f, 100f));
+                    withdrawWarningLabel = MenuAPI.CreateREPOLabel("<size=16><color=" + redColor + ">Bank does not have enough funds", parentTransform, new Vector2(395f, 125f));
                 }
             }
             else
@@ -137,13 +143,13 @@ namespace RepoAP
                 updateButton = MenuAPI.CreateREPOButton("<size=20><color=" + whiteColor + ">No Change", () =>
                 {
                     ;
-                }, parentTransform, new Vector2(585f, 120f));
+                }, parentTransform, new Vector2(585f, 145f));
             }
         }
 
         private static void OnWithdrawDepositClicked()
         {
-            if (!EnergyLink.EnergyLinkEnabled())
+            if (!EnergyLinkUtils.EnergyLinkEnabled())
                 return;
 
             if(isDepositing())
@@ -159,7 +165,7 @@ namespace RepoAP
 
             EnergyUtils.AddEnergyToTruck(deltaEnergy * -1);
 
-            EnergyLink.AddEnergyToGlobalBank(deltaEnergy);
+            EnergyLinkUtils.AddEnergyToGlobalBank(deltaEnergy);
 
             UpdateAllText();
         }

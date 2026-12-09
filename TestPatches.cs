@@ -77,10 +77,10 @@ namespace RepoAP {
                     EnergyUtils.DEBUG_SetTruckEnergy_LocalClient(50);
                 }
                 else if (Input.GetKeyDown(KeyCode.F7)) {
-                    EnergyLink.DEBUG_SetGlobalBankEnergy_DataStorage(50);
+                    EnergyLinkUtils.DEBUG_SetGlobalBankEnergy_DataStorage(50);
                 }
                 else if (Input.GetKeyDown(KeyCode.F8)) {
-                    EnergyLink.DEBUG_SetGlobalBankEnergy_LocalClient(50);
+                    EnergyLinkUtils.DEBUG_SetGlobalBankEnergy_LocalClient(50);
                 }
 
             }

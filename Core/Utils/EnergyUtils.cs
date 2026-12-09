@@ -28,9 +28,9 @@ namespace RepoAP.APLinks {
 
 			Plugin.Logger.LogDebug("EnergyUtils data storage initialized and callback registered.");	
 
-			if (EnergyLink.EnergyLinkEnabled())
+			if (EnergyLinkUtils.EnergyLinkEnabled())
 			{
-				EnergyLink.InitEnergyLink(session);
+				EnergyLinkUtils.InitEnergyLink(session);
 			}
 		}
 
@@ -42,9 +42,9 @@ namespace RepoAP.APLinks {
 
 			session.DataStorage[EnergyUtils.LocalEnergyDataStorageKey].OnValueChanged -= OnTruckEnergyUpdatedExternallyCallback;
 
-			if (EnergyLink.EnergyLinkEnabled())
+			if (EnergyLinkUtils.EnergyLinkEnabled())
 			{
-				EnergyLink.TeardownEnergyLink(session);
+				EnergyLinkUtils.TeardownEnergyLink(session);
 			}
         }
 	
