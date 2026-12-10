@@ -39,7 +39,6 @@ namespace RepoAP
 
         public Dictionary<string, object> slotData;
         public DeathLinkService deathLinkService;
-        public DamageLinkService damageLinkService;
         public int ItemIndex = 0;
         private ConcurrentQueue<(ItemInfo NetworkItem, int index)> incomingItems;
         private ConcurrentQueue<SerializableItemInfo> outgoingItems;
@@ -134,19 +133,13 @@ namespace RepoAP
                 deathLinkService = session.CreateDeathLinkService();
                 deathLinkService.OnDeathLinkReceived += HandleIncomingDeathlink;
 
-                damageLinkService = new DamageLinkService(session.Socket, session.ConnectionInfo);
-                damageLinkService.OnDamageLinkReceived += DamageLinkHandler.TriggerDamageLinkEffect;
+                DamageLinkHandler.Init(session);
 
                 TickInLevel += TrapHandler.UseTrapPatch;
 
                 if (DeathLinkEnabled())
                 {
                     deathLinkService.EnableDeathLink();
-                }
-
-                if (DamageLinkEnabled())
-                {
-                    damageLinkService.EnableDamageLink();
                 }
 
                 //SetupDataStorage();
@@ -245,7 +238,7 @@ namespace RepoAP
                 incomingItems = new ConcurrentQueue<(ItemInfo NetworkItem, int ItemIndex)>();
                 outgoingItems = new ConcurrentQueue<SerializableItemInfo>();
                 deathLinkService = null;
-                damageLinkService = null;
+                DamageLinkHandler.Destroy();
                 slotData = null;
                 ItemIndex = 0;
                 TickInLevel -= TrapHandler.UseTrapPatch;
@@ -566,11 +559,6 @@ namespace RepoAP
         internal bool DeathLinkEnabled()
         {
             return (Plugin.BoundConfig.OverrideMWDeathlink.Value && Plugin.BoundConfig.Deathlink.Value) || (!Plugin.BoundConfig.OverrideMWDeathlink.Value && (bool)Plugin.connection.slotData["death_link"]);
-        }
-
-        internal bool DamageLinkEnabled()
-        {
-            return (Plugin.BoundConfig.OverrideMWDamagelink.Value && Plugin.BoundConfig.Damagelink.Value) || (!Plugin.BoundConfig.OverrideMWDamagelink.Value && (bool)Plugin.connection.slotData["damage_link"]);
         }
 
         // could put something here called TickAPActions that patches RunManager.Update and emits an event every few seconds

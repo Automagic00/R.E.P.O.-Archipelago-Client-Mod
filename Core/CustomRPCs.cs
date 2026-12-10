@@ -159,6 +159,7 @@ namespace RepoAP
             //DamageLinkHandler.ClientIncomingDamageLinks.Add(new DamageLink(sourcePlayer, uuid, amount));
             Plugin.Logger.LogInfo("Trying to deal damage from DamageLink.");
             DamageLinkHandler.clientTakingLinkedDamage = true;
+            if (amount >= PlayerAvatar.instance.playerHealth.health) amount = PlayerAvatar.instance.playerHealth.health - 1;
             PlayerAvatar.instance.playerHealth.Hurt(amount, false, -1, false);
             DamageLinkHandler.clientTakingLinkedDamage = false;
         }
