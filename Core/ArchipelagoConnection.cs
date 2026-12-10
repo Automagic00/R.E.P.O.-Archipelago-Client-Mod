@@ -67,11 +67,10 @@ namespace RepoAP
 
         public async Task TryConnect(string address, int port, string pass, string player)
         {
-            Plugin.Logger.LogDebug("TryConnect");
+            Plugin.Logger.LogDebug("Running TryConnect");
             if (connected)
             {
-                Plugin.Logger.LogDebug("Already connected. Returning");
-                return;
+                Plugin.Logger.LogDebug("Already connected. Disconnecting first");
             }
             
             TryDisconnect();
@@ -90,6 +89,7 @@ namespace RepoAP
                 catch
                 {
                     Plugin.Logger.LogError("Failed to create archipelago session!");
+                    TryDisconnect();
                 }
             }
             
@@ -125,13 +125,10 @@ namespace RepoAP
                             messageItems.Enqueue(md);
                         }
 
-                    //TODO Move this to death link file
-                    
-                    TickInLevel += TrapHandler.UseTrapPatch;
-
-                    
-
+                    DeathLinkUtils.InitDeathLink(session);
                     EnergyUtils.InitEnergyUtils(session);
+
+                    TickInLevel += TrapHandler.UseTrapPatch;
 
                     session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-levelsCompleted"].Initialize(0);
                     session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-pellysGathered"].Initialize(new List<string>());
@@ -184,6 +181,7 @@ namespace RepoAP
             {
                 result = new LoginFailure(e.GetBaseException().Message);
                 Debug.Log(e.GetBaseException().Message);
+                TryDisconnect();
             }
 		}
 
@@ -224,16 +222,16 @@ namespace RepoAP
                 if (connected)
                 {
                     session.Socket.DisconnectAsync();
-                    session = null;
                 }
 
+                session = null;
                 //incomingItemHandler = null;
                 //outgoingItemHandler = null;
                 //checkItemsReceived = null;
                 incomingItems = new ConcurrentQueue<(ItemInfo NetworkItem, int ItemIndex)>();
                 outgoingItems = new ConcurrentQueue<SerializableItemInfo>();
                 DeathLinkUtils.TeardownDeathLink();
-                EnergyUtils.TeardownEnergyUtils(session);
+                EnergyUtils.TeardownEnergyUtils();
                 slotData = null;
                 ItemIndex = 0;
                 TickInLevel -= TrapHandler.UseTrapPatch;

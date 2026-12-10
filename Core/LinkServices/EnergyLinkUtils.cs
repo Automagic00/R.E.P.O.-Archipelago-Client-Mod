@@ -28,13 +28,13 @@ namespace RepoAP.APLinks {
 			Plugin.Logger.LogDebug("EnergyLink data storage initialized and callback registered.");
 		}
 
-        internal static void TeardownEnergyLink(ArchipelagoSession session) 
+        internal static void TeardownEnergyLink() 
         {
 			// There's currently no way to call this function outside of debuging
-			if(session == null)
+			if(Plugin.GetConnection().session == null)
 				return;
 
-			session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey].OnValueChanged -= OnGlobalBankEnergyUpdatedExternallyCallback;
+			Plugin.GetConnection().session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey].OnValueChanged -= OnGlobalBankEnergyUpdatedExternallyCallback;
 
         }
 

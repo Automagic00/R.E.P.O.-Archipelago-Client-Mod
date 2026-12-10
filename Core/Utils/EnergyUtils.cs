@@ -34,17 +34,17 @@ namespace RepoAP.APLinks {
 			}
 		}
 
-		internal static void TeardownEnergyUtils(ArchipelagoSession session) 
+		internal static void TeardownEnergyUtils() 
         {
 			// There's currently no way to call this function outside of debuging
-			if(session == null)
+			if(Plugin.GetConnection().session == null)
 				return;
 
-			session.DataStorage[EnergyUtils.LocalEnergyDataStorageKey].OnValueChanged -= OnTruckEnergyUpdatedExternallyCallback;
+			Plugin.GetConnection().session.DataStorage[EnergyUtils.LocalEnergyDataStorageKey].OnValueChanged -= OnTruckEnergyUpdatedExternallyCallback;
 
 			if (EnergyLinkUtils.EnergyLinkEnabled())
 			{
-				EnergyLinkUtils.TeardownEnergyLink(session);
+				EnergyLinkUtils.TeardownEnergyLink();
 			}
         }
 	

@@ -61,7 +61,7 @@ namespace RepoAP {
                 }
                 else if (Input.GetKeyDown(KeyCode.F2)) {
                     Debug.Log("Shift + F2 Pressed");
-                    EnergyUtils.TeardownEnergyUtils(Plugin.GetConnection().session);
+                    EnergyUtils.TeardownEnergyUtils();
                 }
                 else if (Input.GetKeyDown(KeyCode.F3)) {
                     Debug.Log("Shift + F3 Pressed");
