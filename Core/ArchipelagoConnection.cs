@@ -129,15 +129,9 @@ namespace RepoAP
                     DeathLinkUtils.InitDeathLink(session);
                     EnergyUtils.InitEnergyUtils(session);
 
-                damageLinkService = new DamageLinkService(session.Socket, session.ConnectionInfo);
-                damageLinkService.OnDamageLinkReceived += DamageLinkHandler.TriggerDamageLinkEffect;
+                    DamageLinkHandler.InitDamageLink(session);
 
                     TickInLevel += TrapHandler.UseTrapPatch;
-
-                    if (DamageLinkEnabled())
-                    {
-                        damageLinkService.EnableDamageLink();
-                    }
 
                     session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-levelsCompleted"].Initialize(0);
                     session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-pellysGathered"].Initialize(new List<string>());
@@ -241,7 +235,7 @@ namespace RepoAP
                 outgoingItems = new ConcurrentQueue<SerializableItemInfo>();
                 DeathLinkUtils.TeardownDeathLink();
                 EnergyUtils.TeardownEnergyUtils();
-                damageLinkService = null;
+                DamageLinkHandler.TeardownDamageLink();
                 slotData = null;
                 ItemIndex = 0;
                 TickInLevel -= TrapHandler.UseTrapPatch;
