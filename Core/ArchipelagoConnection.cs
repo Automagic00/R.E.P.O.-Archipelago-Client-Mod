@@ -14,6 +14,7 @@ using Archipelago.MultiClient.Net.Packets;
 using MenuLib.MonoBehaviors;
 using Newtonsoft.Json.Linq;
 using RepoAP.Core;
+using RepoAP.APLinks;
 using UnityEngine;
 
 namespace RepoAP
@@ -22,7 +23,7 @@ namespace RepoAP
     {
         public REPOPopupPage connectingPage;
         
-        public ArchipelagoSession session;
+        public ArchipelagoSession session = null;
         public IEnumerator<bool> incomingItemHandler;
         public IEnumerator<bool> outgoingItemHandler;
         public IEnumerator<bool> checkItemsReceived;
@@ -37,7 +38,6 @@ namespace RepoAP
         public bool sentCollect = false;
 
         public Dictionary<string, object> slotData;
-        public DeathLinkService deathLinkService;
         public int ItemIndex = 0;
         private ConcurrentQueue<(ItemInfo NetworkItem, int index)> incomingItems;
         private ConcurrentQueue<SerializableItemInfo> outgoingItems;
@@ -60,7 +60,6 @@ namespace RepoAP
 
         }
 
-
         public bool connected
         {
             get { return session != null ? session.Socket.Connected : false; }
@@ -68,11 +67,10 @@ namespace RepoAP
 
         public async Task TryConnect(string address, int port, string pass, string player)
         {
-            Plugin.Logger.LogDebug("TryConnect");
+            Plugin.Logger.LogDebug("Running TryConnect");
             if (connected)
             {
-                Plugin.Logger.LogDebug("Already connected. Returning");
-                return;
+                Plugin.Logger.LogDebug("Already connected. Disconnecting first");
             }
             
             TryDisconnect();
@@ -91,6 +89,7 @@ namespace RepoAP
                 catch
                 {
                     Plugin.Logger.LogError("Failed to create archipelago session!");
+                    TryDisconnect();
                 }
             }
             
@@ -101,94 +100,90 @@ namespace RepoAP
 
             // setup
 
-            try
-            {
+            try {
                 await session.ConnectAsync();
                 result = await session.LoginAsync("R.E.P.O", player, ItemsHandlingFlags.AllItems, requestSlotData: true, password: pass);
                 //result = session.TryConnectAndLogin("R.E.P.O", player, ItemsHandlingFlags.AllItems, requestSlotData: true, password: pass);
+
+                if (result is LoginSuccessful LoginSuccess) {
+
+                    slotData = LoginSuccess.SlotData;
+
+                    GameObject dispatcherObject = new GameObject("MainThreadDispatcher");
+                    UnityEngine.Object.DontDestroyOnLoad(dispatcherObject);
+                    dispatcherObject.AddComponent<MainThreadDispatcher>();
+
+                    Plugin.Logger.LogInfo("Successfully connected to Archipelago Multiworld server!");
+                    string version = slotData.TryGetValue("world_version", out object ver_str) ? (string)ver_str : "";
+                    Plugin.Logger.LogInfo($"Mod version is '{MyPluginInfo.PLUGIN_VERSION}'. Apworld version is '{version}'.");
+                    APSave.Init();
+                    APSave.ScoutLocations();
+
+                        //Send a message if in a gameplay level
+                        if (!SemiFunc.MenuLevel()) {
+                            messageData md = new messageData($"Successfully Connected!", UnityEngine.Color.white, UnityEngine.Color.green, 3f);
+                            messageItems.Enqueue(md);
+                        }
+
+                    DeathLinkUtils.InitDeathLink(session);
+                    EnergyUtils.InitEnergyUtils(session);
+
+                    TickInLevel += TrapHandler.UseTrapPatch;
+
+                    session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-levelsCompleted"].Initialize(0);
+                    session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-pellysGathered"].Initialize(new List<string>());
+                    session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-valuablesGathered"].Initialize(new List<string>());
+                    session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-monsterSoulsGathered"].Initialize(new List<string>());
+                    APSave.saveData.trapsUsed[ItemNames.monster_trap] = 0; APSave.saveData.trapsUsed[ItemNames.audit_trap] = 0; APSave.saveData.trapsUsed[ItemNames.lure_trap] = 0; APSave.saveData.trapsUsed[ItemNames.moon_phase_trap] = 0;
+                    session.DataStorage[$"REPO-{Plugin.connection.session.Players.GetPlayerName(Plugin.connection.session.ConnectionInfo.Slot)}-trapsUsed"].Initialize(JObject.FromObject(APSave.saveData.trapsUsed));
+
+                    _ = Plugin.connection.SyncCompletionProgress(APSave.saveData.levelsCompleted, APSave.saveData.pellysGathered, APSave.saveData.valuablesGathered, APSave.saveData.monsterSoulsGathered);
+                }
+                else
+                {
+                    LoginFailure loginFailure = (LoginFailure)result;
+                    //Notifications.Show($"\"Failed to connect to Archipelago!\"", $"\"Check your settings and/or log output.\"");
+                    string connectFailureMessage = "Unable to connect to Archipelago Multiworld server:\n";
+                    foreach (string Error in loginFailure.Errors)
+                    {
+                        connectFailureMessage += $"{Error}\n";
+                        //Debug.Log(Error);
+                    }
+                    connectFailureMessage += "\n";
+                    foreach (ConnectionRefusedError Error in loginFailure.ErrorCodes)
+                    {
+                        connectFailureMessage += $"{Error.ToString()}\n";
+                        //Debug.Log(Error.ToString());
+                    }
+                    Plugin.Logger.LogWarning(connectFailureMessage);
+                    TryDisconnect();
+                }
+                
+                incomingItemHandler = IncomingItemHandler();
+                outgoingItemHandler = OutgoingItemHandler();
+                checkItemsReceived = CheckItemsReceived();
+
+                if (SemiFunc.MenuLevel())
+                {
+                    if (result is LoginSuccessful)
+                    {
+                        Plugin.BoundConfig.APServerAddress.Value = Plugin.apAddress;
+                        Plugin.BoundConfig.APServerPort.Value = Plugin.apPort;
+                        Plugin.BoundConfig.APPassword.Value = Plugin.apPassword;
+                        Plugin.BoundConfig.APSlotName.Value = Plugin.apSlot;
+                    }
+
+                    connectingPage.ClosePage(false);
+                    APConnectMenuBuilder.BuildPopup();
+                }
             }
-            catch (Exception e)
+            catch (Exception e) 
             {
                 result = new LoginFailure(e.GetBaseException().Message);
-            }
-            if (result is LoginSuccessful LoginSuccess)
-            {
-
-                slotData = LoginSuccess.SlotData;
-
-                Plugin.Logger.LogInfo("Successfully connected to Archipelago Multiworld server!");
-                string version = slotData.TryGetValue("world_version", out object ver_str) ? (string)ver_str : "";
-                Plugin.Logger.LogInfo($"Mod version is '{MyPluginInfo.PLUGIN_VERSION}'. Apworld version is '{version}'.");
-                APSave.Init();
-                APSave.ScoutLocations();
-
-                //Send a message if in a gameplay level
-                if (!SemiFunc.MenuLevel())
-                {
-                    messageData md = new messageData($"Successfully Connected!", UnityEngine.Color.white, UnityEngine.Color.green, 3f);
-                    messageItems.Enqueue(md);
-                }
-
-                deathLinkService = session.CreateDeathLinkService();
-
-                deathLinkService.OnDeathLinkReceived += HandleIncomingDeathlink;
-
-                TickInLevel += TrapHandler.UseTrapPatch;
-
-                if (DeathLinkEnabled())
-                {
-                    deathLinkService.EnableDeathLink();
-                }
-
-                //SetupDataStorage();
-
-                session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-levelsCompleted"].Initialize(0);
-                session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-pellysGathered"].Initialize(new List<string>());
-                session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-valuablesGathered"].Initialize(new List<string>());
-                session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-monsterSoulsGathered"].Initialize(new List<string>());
-                APSave.saveData.trapsUsed[ItemNames.monster_trap] = 0; APSave.saveData.trapsUsed[ItemNames.audit_trap] = 0; APSave.saveData.trapsUsed[ItemNames.lure_trap] = 0; APSave.saveData.trapsUsed[ItemNames.moon_phase_trap] = 0;
-                session.DataStorage[$"REPO-{Plugin.connection.session.Players.GetPlayerName(Plugin.connection.session.ConnectionInfo.Slot)}-trapsUsed"].Initialize(JObject.FromObject(APSave.saveData.trapsUsed));
-
-                _ = Plugin.connection.SyncCompletionProgress(APSave.saveData.levelsCompleted, APSave.saveData.pellysGathered, APSave.saveData.valuablesGathered, APSave.saveData.monsterSoulsGathered);
-            }
-            else
-            {
-                LoginFailure loginFailure = (LoginFailure)result;
-                //Notifications.Show($"\"Failed to connect to Archipelago!\"", $"\"Check your settings and/or log output.\"");
-                string connectFailureMessage = "Unable to connect to Archipelago Multiworld server:\n";
-                foreach (string Error in loginFailure.Errors)
-                {
-                    connectFailureMessage += $"{Error}\n";
-                    //Debug.Log(Error);
-                }
-                connectFailureMessage += "\n";
-                foreach (ConnectionRefusedError Error in loginFailure.ErrorCodes)
-                {
-                    connectFailureMessage += $"{Error.ToString()}\n";
-                    //Debug.Log(Error.ToString());
-                }
-                Plugin.Logger.LogWarning(connectFailureMessage);
+                Debug.Log(e.GetBaseException().Message);
                 TryDisconnect();
             }
-            
-            incomingItemHandler = IncomingItemHandler();
-            outgoingItemHandler = OutgoingItemHandler();
-            checkItemsReceived = CheckItemsReceived();
-
-            if (SemiFunc.MenuLevel())
-            {
-                if (result is LoginSuccessful)
-                {
-                    Plugin.BoundConfig.APServerAddress.Value = Plugin.apAddress;
-                    Plugin.BoundConfig.APServerPort.Value = Plugin.apPort;
-                    Plugin.BoundConfig.APPassword.Value = Plugin.apPassword;
-                    Plugin.BoundConfig.APSlotName.Value = Plugin.apSlot;
-                }
-
-                connectingPage.ClosePage(false);
-                MenuBuilder.BuildPopup();
-            }
-        }
+		}
 
         private string RGBtoHtmlStr( Archipelago.MultiClient.Net.Models.Color col )
         {
@@ -224,18 +219,19 @@ namespace RepoAP
         {
             try
             {
-                if (session != null)
+                if (connected)
                 {
                     session.Socket.DisconnectAsync();
-                    session = null;
                 }
 
+                session = null;
                 //incomingItemHandler = null;
                 //outgoingItemHandler = null;
                 //checkItemsReceived = null;
                 incomingItems = new ConcurrentQueue<(ItemInfo NetworkItem, int ItemIndex)>();
                 outgoingItems = new ConcurrentQueue<SerializableItemInfo>();
-                deathLinkService = null;
+                DeathLinkUtils.TeardownDeathLink();
+                EnergyUtils.TeardownEnergyUtils();
                 slotData = null;
                 ItemIndex = 0;
                 TickInLevel -= TrapHandler.UseTrapPatch;
@@ -246,7 +242,7 @@ namespace RepoAP
             }
             catch
             {
-                Plugin.Logger.LogError("Encountered an error disconnecting from Archipelago!");
+                Plugin.Logger.LogError("Encountered an error disconnecting from Archipelago: {ex}");
             }
         }
 
@@ -406,7 +402,7 @@ namespace RepoAP
 
         private IEnumerator<bool> IncomingItemHandler()
         {
-            //Debug.Log("InItemHandler");
+            Debug.Log("InItemHandler");
             while (connected)
             {
 
@@ -504,7 +500,7 @@ namespace RepoAP
                 APSave.saveData.valuablesGathered = await getValuablesGathered;
                 APSave.saveData.monsterSoulsGathered = await getMonsterSoulsGathered;
 
-                Plugin.Logger.LogInfo("Data storage sync complete");
+				Plugin.Logger.LogInfo("Data storage sync complete");
                 // shopStockReceived gets updated when connecting, so we don't need to store it on the server
                 // itemsReceived is filled when connecting if some received items are missing, so we don't need to store it on the server
                 // levelsUnlocked gets constructed from itemsReceived, so we don't need to store it on the server
@@ -533,57 +529,12 @@ namespace RepoAP
             return serverData;
         }
 
-        public void SendDeathLink()
-        {
-            if (connected && SemiFunc.IsMasterClientOrSingleplayer() && DeathLinkEnabled())
-            {
-                deathLinkService.SendDeathLink(new DeathLink(session.Players.ActivePlayer.Name, $"{session.Players.ActivePlayer.Name} got scrapped by the Taxman."));
-            }
-        }
-
-        public void HandleIncomingDeathlink(DeathLink deathLinkObject)
-        {
-            AddEventToQueue(new Action(() =>
-            {
-                if (SemiFunc.IsMasterClientOrSingleplayer() && !SemiFunc.MenuLevel())
-                {
-                    Plugin.Logger.LogInfo("Received death link");
-                    DeathLinkPatch.ProcessIncomingDeathLink(deathLinkObject);
-                }
-            }));
-        }
-
-        internal bool DeathLinkEnabled()
-        {
-            return (Plugin.BoundConfig.OverrideMWDeathlink.Value && Plugin.BoundConfig.Deathlink.Value) || (!Plugin.BoundConfig.OverrideMWDeathlink.Value && (bool)Plugin.connection.slotData["death_link"]);
-        }
-
         // could put something here called TickAPActions that patches RunManager.Update and emits an event every few seconds
 
         internal void TickUpdate(RunManager __instance)
         {
             if (!connected) return;
             TickInLevel.Invoke();
-        }
-
-        internal void AddEventToQueue(Action action)
-        {
-            linkActions.Enqueue(action);
-        }
-
-        internal void ProcessLinkEvents()
-        {
-            while (linkActions.TryDequeue(out Action action))
-            {
-                try
-                {
-                    action.Invoke();
-                }
-                catch (Exception ex)
-                {
-                    Plugin.Logger.LogError($"An error occurred when invoking a linked event on the main thread:\n{ex}");
-                }
-            }
         }
     }
 }

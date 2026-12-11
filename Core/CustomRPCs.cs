@@ -9,6 +9,7 @@ using System.Reflection;
 using Archipelago.MultiClient.Net.Models;
 using HarmonyLib;
 using Newtonsoft.Json.Linq;
+using RepoAP.APLinks;
 
 namespace RepoAP
 {
@@ -72,10 +73,6 @@ namespace RepoAP
             photonView.RPC(nameof(CustomRPCs.PingClientsWithNoise), RpcTarget.All, p);
         }
 
-
-
-
-
         [PunRPC]
         public void FocusTextRPC(string message, UnityEngine.Color mainCol, UnityEngine.Color flashCol, float lingerTime)
         {
@@ -136,6 +133,19 @@ namespace RepoAP
             }
             else 
                 noise.Play(position, falloffMultiplier:2);
+        }
+    
+        public void CallUpdateChargingStationCharge(GameObject inst, int newCharge)
+        {
+            PhotonView photonView = inst.GetComponent<PhotonView>();
+            object[] p = new object[] { newCharge };
+            photonView.RPC(nameof(CustomRPCs.UpdateChargingStationCharge), RpcTarget.All, newCharge);
+        }
+
+        [PunRPC]
+        public void UpdateChargingStationCharge(int newCharge)
+        {
+            EnergyUtils.UpdateChargingStationCharge(newCharge);
         }
     }
 }
