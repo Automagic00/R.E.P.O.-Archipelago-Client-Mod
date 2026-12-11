@@ -13,9 +13,9 @@ namespace RepoAP
         {
             if (DeathLinkEnabled())
             {
-                deathLinkService.EnableDeathLink();
                 deathLinkService = session.CreateDeathLinkService();
-
+                deathLinkService.EnableDeathLink();
+                
                 // Prevent duplicate subscriptions if initialized more than once
                 deathLinkService.OnDeathLinkReceived -= HandleIncomingDeathlink;
                 deathLinkService.OnDeathLinkReceived += HandleIncomingDeathlink;
@@ -33,7 +33,7 @@ namespace RepoAP
 
         public static void SendDeathLink()
         {
-            if (Plugin.GetConnection().connected && SemiFunc.IsMasterClientOrSingleplayer() && DeathLinkEnabled())
+            if (Plugin.GetConnection().connected && SemiFunc.IsMasterClientOrSingleplayer() && DeathLinkEnabled() && deathLinkService != null)
             {
                 deathLinkService.SendDeathLink(new DeathLink(Plugin.GetConnection().session.Players.ActivePlayer.Name, $"{Plugin.GetConnection().session.Players.ActivePlayer.Name} got scrapped by the Taxman."));
             }
