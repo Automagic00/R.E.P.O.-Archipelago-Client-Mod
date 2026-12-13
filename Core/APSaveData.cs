@@ -256,7 +256,7 @@ namespace RepoAP
             List<int> shopItemsAlreadySpawned = [];
             if (SemiFunc.RunIsShop())
             {
-                var spawnedShopUpgrades = UnityEngine.Object.FindObjectsOfType<ItemUpgrade>().Where(upgrade =>
+                var spawnedShopUpgrades = UnityEngine.Object.FindObjectsByType<ItemUpgrade>(FindObjectsSortMode.None).Where(upgrade =>
                     upgrade.GetComponent<ItemAttributes>().item.Equals(StatsManager.instance.itemDictionary[ItemNames.ap_item])).Select(upgrade => upgrade.GetComponent<ItemAttributes>()); // need to get all spawned ap items and make sure new upgrades do not grant the saem item
                 foreach (ItemAttributes item in spawnedShopUpgrades)
                 {

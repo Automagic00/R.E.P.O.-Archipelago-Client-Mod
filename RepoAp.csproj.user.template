@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <!-- COPY THIS FILE AS 'RepoAP.csproj.user' AND EDIT THESE SETTINGS -->
   <PropertyGroup>
@@ -35,5 +35,5 @@
     <Copy SourceFiles="$(TargetDir)$(TargetName).dll" DestinationFiles="$(OutputFolder)\$(ProjectName).dll" />
     <Copy SourceFiles="$(PkgArchipelago_MultiClient_Net)\lib\net45\Archipelago.MultiClient.Net.dll" DestinationFiles="$(OutputFolder)\Archipelago.MultiClient.Net.dll" />
   </Target>
-  
+
 </Project>

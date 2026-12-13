@@ -1,13 +1,19 @@
-﻿using System;
+﻿using HarmonyLib;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
-using HarmonyLib;
 using UnityEngine;
+using static ModulePropSwitch;
+using static RepoAP.Plugin;
+using Archipelago.MultiClient.Net.Packets;
+using Archipelago.MultiClient.Net.Enums;
+using RepoAP.Core;
+using RepoAP.APLinks;
 
-namespace RepoAP
-{
+namespace RepoAP {
     /*[HarmonyPatch(typeof(ExtractionPoint), "HaulGoalSet")]
     class TestPatches
     {
@@ -38,6 +44,105 @@ namespace RepoAP
             }
         }
     }*/ 
+
+/*
+    // Player must be spawned in for these to work. If there's no player (i.e. you're in a title or loading screen)
+    // these will do nothing
+
+    [HarmonyPatch(typeof(PlayerController), "Update")]
+    class DebugKeys {
+        [HarmonyPrefix]
+        static void Prefix() {
+#if true
+            if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) {
+                if (Input.GetKeyDown(KeyCode.F1)) {
+                    Debug.Log("Shift + F1 Pressed");
+                    EnergyUtils.InitEnergyUtils(Plugin.GetConnection().session);
+                }
+                else if (Input.GetKeyDown(KeyCode.F2)) {
+                    Debug.Log("Shift + F2 Pressed");
+                    EnergyUtils.TeardownEnergyUtils();
+                }
+                else if (Input.GetKeyDown(KeyCode.F3)) {
+                    Debug.Log("Shift + F3 Pressed");
+                }
+                else if (Input.GetKeyDown(KeyCode.F4)) {
+                    Debug.Log("Shift + F4 Pressed");
+                    EnergyUtils.AddEnergyToTruck(10);
+                }
+                else if (Input.GetKeyDown(KeyCode.F5)) {
+                    EnergyUtils.DEBUG_SetTruckEnergy_DataStorage(50);
+                }
+                else if (Input.GetKeyDown(KeyCode.F6)) {
+                    EnergyUtils.DEBUG_SetTruckEnergy_LocalClient(50);
+                }
+                else if (Input.GetKeyDown(KeyCode.F7)) {
+                    EnergyLinkUtils.DEBUG_SetGlobalBankEnergy_DataStorage(50);
+                }
+                else if (Input.GetKeyDown(KeyCode.F8)) {
+                    EnergyLinkUtils.DEBUG_SetGlobalBankEnergy_LocalClient(50);
+                }
+
+            }
+            else {
+                if (Input.GetKeyDown(KeyCode.F1)) {
+                    Debug.Log("F1 Pressed");
+                    if (RunManager.instance.levelsCompleted < 1)
+                        RunManager.instance.levelsCompleted = 1;
+
+					RunManager.instance.ChangeLevel(true, false, _changeLevelType: RunManager.ChangeLevelType.Shop);
+                }
+                if (Input.GetKeyDown(KeyCode.F2)) {
+                    Debug.Log("F2 Pressed");
+
+                    SemiFunc.StatSetRunCurrency(100000);
+                }
+                if (Input.GetKeyDown(KeyCode.F3)) {
+                    Debug.Log("F3 Pressed");
+                    foreach (var item in StatsManager.instance.itemDictionary.Keys) {
+                        Debug.Log($"{item}");
+                    }
+
+                }
+
+                if (Input.GetKeyDown(KeyCode.F4)) {
+                    Debug.Log("F4 Pressed");
+
+                    StatsManager.instance.itemsPurchased[ItemNames.upgrade_strength] = 15;
+                    //StatsManager.instance.
+                }
+
+                if (Input.GetKeyDown(KeyCode.F10)) {
+                    string output = "--- Valuable Weights ---";
+                    foreach (var levelValuables in LevelGenerator.Instance.Level.ValuablePresets) {
+                        var allValuables = levelValuables.tiny;
+                        allValuables.AddRange(levelValuables.small);
+                        allValuables.AddRange(levelValuables.medium);
+                        allValuables.AddRange(levelValuables.big);
+                        allValuables.AddRange(levelValuables.wide);
+                        allValuables.AddRange(levelValuables.tall);
+                        allValuables.AddRange(levelValuables.veryTall);
+
+
+                        foreach (var val in allValuables) {
+                            output += $"\n{val.PrefabName} - {LevelGenerator.Instance.Level.name}: {val.Prefab.GetComponent<ValuableObject>().physAttributePreset}".Replace("PhysAttribute", "").Replace("()", "");
+                        }
+                    }
+                    Debug.Log(output);
+                }
+
+                if (Input.GetKeyDown(KeyCode.F11)) {
+                    var items = APSave.GetItemsReceived();
+
+                    foreach (var item in items) {
+                        Debug.Log(ItemData.itemIDToName[ItemData.RemoveBaseId(item.Key)]);
+                    }
+                }
+            }
+            #endif
+        }
+    }
+*/
 
     class DebugCommands
     {
@@ -239,7 +344,6 @@ namespace RepoAP
             DebugCommandHandler.instance?.CommandSuccessEffect();
         }
 
-
         // partial is the latest argument string from args.
         // args is the full list of arguments.
         private static List<string> Suggest(bool isDebugConsole, string partial, string[] args)
@@ -279,5 +383,4 @@ namespace RepoAP
             return true;
         }
     }
-
 }

@@ -45,7 +45,7 @@ namespace RepoAP.Core
             if (!isDeadFromDeathLink)
             {
                 Plugin.Logger.LogInfo("All players dead. Sending death link");
-                Plugin.connection.SendDeathLink();
+                DeathLinkUtils.SendDeathLink();
             }
             isDeadFromDeathLink = false;
         }
