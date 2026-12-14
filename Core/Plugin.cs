@@ -114,11 +114,6 @@ namespace RepoAP
             return connection;
         }
 
-        public void CheckLocation(long locID)
-        {
-            connection.ActivateCheck(locID);
-        }
-
         public static void ProcessItems()
         {
             //Debug.Log("Update");
@@ -127,11 +122,6 @@ namespace RepoAP
             connection.incomingItemHandler?.MoveNext();
             connection.outgoingItemHandler?.MoveNext();
             connection.messageHandler?.MoveNext();
-        }
-
-        public static void UpdateAPAddress(string input)
-        {
-            apAddress = input;
         }
 
     }
