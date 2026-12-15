@@ -25,7 +25,7 @@ namespace RepoAP
             
             REPOPopupPage repoPage = MenuAPI.CreateREPOPopupPage("Energy Link", REPOPopupPage.PresetSide.Right, shouldCachePage: false, pageDimmerVisibility: true, spacing: 1.5f);
 
-            if(!EnergyLinkUtils.EnergyLinkEnabled())
+            if (!EnergyLinkUtils.EnergyLinkEnabled())
             {
                 repoPage.AddElement(parent => MenuAPI.CreateREPOLabel($"<size=12><color={redColor}>Disabled", parent, new Vector2(395f, 275f)));
             }
@@ -36,35 +36,35 @@ namespace RepoAP
                     parentTransform = parent;
                     MenuAPI.CreateREPOLabel($"<size=12><color={greenColor}>Enabled", parent, new Vector2(395f, 275f));
                 });
-            }
 
-            repoPage.AddElement(parent => truckEnergyLabel = MenuAPI.CreateREPOLabel("placeholder text", parent, new Vector2(395f, 260f)));
+                repoPage.AddElement(parent => truckEnergyLabel = MenuAPI.CreateREPOLabel("placeholder text", parent, new Vector2(395f, 260f)));
 
-            repoPage.AddElement(parent => bankEnergyLabel = MenuAPI.CreateREPOLabel("placeholder text", parent, new Vector2(395f, 235f)));
+                repoPage.AddElement(parent => bankEnergyLabel = MenuAPI.CreateREPOLabel("placeholder text", parent, new Vector2(395f, 235f)));
 
-            repoPage.AddElement(parent => MenuAPI.CreateREPOLabel($"<size=9><color={greenColor}>1 <color={whiteColor}>REPO enery unit is <color=" +
-                $"{greenColor}>100 mil <color={whiteColor}>joules (AP energy units)", parent, new Vector2(395f, 220f)));
+                repoPage.AddElement(parent => MenuAPI.CreateREPOLabel($"<size=9><color={greenColor}>1 <color={whiteColor}>REPO enery unit is <color=" +
+                    $"{greenColor}>100 mil <color={whiteColor}>joules (AP energy units)", parent, new Vector2(395f, 220f)));
 
-            if (!SemiFunc.RunIsLobby())
-            {
-                repoPage.AddElement(parent => MenuAPI.CreateREPOLabel($"<size=12><color={redColor}>You must be in the Truck to deposit/withdraw energy", parent, new Vector2(395f, 175f)));
-            }
-            else
-            {
-                sliderValue = EnergyUtils.GetTruckEnergy();
-
-                repoPage.AddElement(parent => MenuAPI.CreateREPOSlider("Desired Truck Energy", "<size=12>Less than your current will deposit, more will withdraw", 
-                    OnSliderValueChanged, parent, new Vector2(395f, 175f), 0, 100, EnergyUtils.GetTruckEnergy()));
-
-                repoPage.AddElement(parent => updateButton = MenuAPI.CreateREPOButton("placeholder text", () =>
+                if (!SemiFunc.RunIsLobby())
                 {
-                    ;
-                }, parent, new Vector2(585f, 145f)));
+                    repoPage.AddElement(parent => MenuAPI.CreateREPOLabel($"<size=12><color={redColor}>You must be in the Truck to deposit/withdraw energy", parent, new Vector2(395f, 175f)));
+                }
+                else
+                {
+                    sliderValue = EnergyUtils.GetTruckEnergy();
 
-                repoPage.AddElement(parent => withdrawWarningLabel = MenuAPI.CreateREPOLabel("", parent, new Vector2(395f, 125f)));
+                    repoPage.AddElement(parent => MenuAPI.CreateREPOSlider("Desired Truck Energy", "<size=12>Less than your current will deposit, more will withdraw",
+                        OnSliderValueChanged, parent, new Vector2(395f, 175f), 0, 100, EnergyUtils.GetTruckEnergy()));
+
+                    repoPage.AddElement(parent => updateButton = MenuAPI.CreateREPOButton("placeholder text", () =>
+                    {
+                        ;
+                    }, parent, new Vector2(585f, 145f)));
+
+                    repoPage.AddElement(parent => withdrawWarningLabel = MenuAPI.CreateREPOLabel("", parent, new Vector2(395f, 125f)));
+                }
+
+                UpdateAllText();
             }
-
-            UpdateAllText();
 
             repoPage.AddElement(parent => MenuAPI.CreateREPOButton("<size=16>Back", () =>
 			{
@@ -93,7 +93,7 @@ namespace RepoAP
 
         public static void UpdateAllText()
         {
-            if (!EnergyLinkUtils.EnergyLinkEnabled()) // Shouldn't happen but just in case
+            if (!EnergyLinkUtils.EnergyLinkEnabled()) // Happens when AddEnergyToTruck is called but EnergyLink is disabled
                 return;
 
             if(truckEnergyLabel != null)
