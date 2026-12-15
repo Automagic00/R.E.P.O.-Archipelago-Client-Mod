@@ -128,7 +128,7 @@ namespace RepoAP
                     DeathLinkUtils.InitDeathLink(session);
                     EnergyUtils.InitEnergyUtils(session);
 
-                    DamageLinkHandler.InitDamageLink(session);
+                    DamageLinkUtils.InitDamageLink(session);
 
                     TickInLevel += TrapHandler.UseTrapPatch;
 
@@ -234,7 +234,7 @@ namespace RepoAP
                 outgoingItems = new ConcurrentQueue<SerializableItemInfo>();
                 DeathLinkUtils.TeardownDeathLink();
                 EnergyUtils.TeardownEnergyUtils();
-                DamageLinkHandler.TeardownDamageLink();
+                DamageLinkUtils.TeardownDamageLink();
                 slotData = null;
                 ItemIndex = 0;
                 TickInLevel -= TrapHandler.UseTrapPatch;

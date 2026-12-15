@@ -8,7 +8,7 @@ using HarmonyLib;
 
 namespace RepoAP.APLinks
 {
-    class DamageLinkHandler
+    class DamageLinkUtils
     {
         public static DamageLinkService damageLinkService;
 
@@ -111,16 +111,16 @@ namespace RepoAP.APLinks
         {
             if (SemiFunc.IsMasterClientOrSingleplayer())
             {
-                if (!DamageLinkHandler.clientTakingLinkedDamage)
-                    DamageLinkHandler.SendDamageLinkDamage(damage);
+                if (!DamageLinkUtils.clientTakingLinkedDamage)
+                    DamageLinkUtils.SendDamageLinkDamage(damage);
             }
             else
             {
                 if (damage <= 0) return;
-                if (DamageLinkHandler.clientTakingLinkedDamage)
+                if (DamageLinkUtils.clientTakingLinkedDamage)
                 {
                     Plugin.Logger.LogDebug("Client is taking linked damage. Not sending damage info to host.");
-                    DamageLinkHandler.clientTakingLinkedDamage = false;
+                    DamageLinkUtils.clientTakingLinkedDamage = false;
                     return;
                 }
 

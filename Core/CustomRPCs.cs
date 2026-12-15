@@ -168,16 +168,16 @@ namespace RepoAP
             //if (Vector3.Distance(PlayerAvatar.instance.transform.position, hurtPosition) >= 2f) return; // won't work
             //DamageLinkHandler.ClientIncomingDamageLinks.Add(new DamageLink(sourcePlayer, uuid, amount));
             Plugin.Logger.LogInfo("Trying to deal damage from DamageLink.");
-            DamageLinkHandler.clientTakingLinkedDamage = true;
+            DamageLinkUtils.clientTakingLinkedDamage = true;
             if (amount >= PlayerAvatar.instance.playerHealth.health) amount = PlayerAvatar.instance.playerHealth.health - 1;
             PlayerAvatar.instance.playerHealth.Hurt(amount, false, -1, false);
-            DamageLinkHandler.clientTakingLinkedDamage = false;
+            DamageLinkUtils.clientTakingLinkedDamage = false;
         }
         [PunRPC]
         public void ClientSendDamageForDamageLink(int amount)
         {
             Plugin.Logger.LogInfo("Trying to forward damage from another client for DamageLink.");
-            DamageLinkHandler.SendDamageLinkDamage(amount);
+            DamageLinkUtils.SendDamageLinkDamage(amount);
         }
     }
 }
