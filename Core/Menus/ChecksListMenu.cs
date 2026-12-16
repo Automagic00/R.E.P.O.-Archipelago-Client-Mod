@@ -887,10 +887,9 @@ namespace RepoAP
         private static string GetHeaderLabelSouls()
         {
             string header = "";
-            //long combat_logic = (long)Plugin.connection.slotData["combat_logic"];
+            long combat_logic = (long)Plugin.connection.slotData["combat_logic"];
             //Plugin.Logger.LogInfo("combat logic is: " + combat_logic);
 
-            long combat_logic = 1;
             bool combatInLogic = false;
 
             if(combat_logic == 0) // easy requires guns or explosives
