@@ -94,38 +94,14 @@ namespace RepoAP.APLinks {
 				ChargingStation chargingStation = ChargingStation.instance;
 				if (chargingStation != null) 
 				{
-					PhotonView component = ((Component)chargingStation).GetComponent<PhotonView>();
-					if ((UnityEngine.Object)(object)component != (UnityEngine.Object)null) {
-						MethodInfo method = typeof(ChargingStation).GetMethod("ChargingStationSegmentChangedRPC", BindingFlags.Instance | BindingFlags.NonPublic);
-						if (method != null) {
-							method.Invoke(chargingStation, new object[2] 
-							{ 
-								(byte)(newCharge),
-								default(PhotonMessageInfo)
-							});
-						}
-					}
-					FieldInfo field = typeof(ChargingStation).GetField("chargeInt", BindingFlags.Instance | BindingFlags.NonPublic);
-					if (field != null) {
-						field.SetValue(chargingStation, newCharge / 10);
-					}
-					FieldInfo field2 = typeof(ChargingStation).GetField("chargeTotal", BindingFlags.Instance | BindingFlags.NonPublic);
-					if (field2 != null) {
-						field2.SetValue(chargingStation, newCharge);
-					}
-					FieldInfo field3 = typeof(ChargingStation).GetField("chargeFloat", BindingFlags.Instance | BindingFlags.NonPublic);
-					if (field3 != null) {
-						field3.SetValue(chargingStation, (float)newCharge / 100f);
-					}
-					FieldInfo field4 = typeof(ChargingStation).GetField("chargeSegmentCurrent", BindingFlags.Instance | BindingFlags.NonPublic);
-					if (field4 != null) {
-						field4.SetValue(chargingStation, Mathf.RoundToInt((float)newCharge / 100f * 40f));
-					}
-					FieldInfo field5 = typeof(ChargingStation).GetField("chargeScaleTarget", BindingFlags.Instance | BindingFlags.NonPublic);
-					if (field5 != null) {
-						field5.SetValue(chargingStation, (float)newCharge / 100f);
-					}
-				}
+                    chargingStation.ChargingStationSegmentChangedRPC((byte)newCharge);
+
+                    chargingStation.chargeInt = newCharge / 10;
+                    chargingStation.chargeTotal = newCharge;
+                    chargingStation.chargeFloat = (float)newCharge / 100f;
+                    chargingStation.chargeSegmentCurrent = Mathf.RoundToInt((float)newCharge / 100f * 40f);
+                    chargingStation.chargeScaleTarget = (float)newCharge / 100f;
+                }
 
 				Plugin.Logger.LogDebug("UpdateChargingStationCharge completed successfully");
 			}

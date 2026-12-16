@@ -127,6 +127,8 @@ namespace RepoAP
                     DeathLinkUtils.InitDeathLink();
                     EnergyUtils.InitEnergyUtils();
 
+                    DamageLinkUtils.InitDamageLink(session);
+
                     TickInLevel += TrapHandler.UseTrapPatch;
 
                     session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-levelsCompleted"].Initialize(0);
@@ -232,6 +234,7 @@ namespace RepoAP
                 LocationUtils.TeardownLocationUtils();
                 DeathLinkUtils.TeardownDeathLink();
                 EnergyUtils.TeardownEnergyUtils();
+                DamageLinkUtils.TeardownDamageLink();
                 slotData = null;
                 ItemIndex = 0;
                 TickInLevel -= TrapHandler.UseTrapPatch;

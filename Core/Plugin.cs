@@ -125,11 +125,6 @@ namespace RepoAP
             connection.messageHandler?.MoveNext();
         }
 
-        public static void UpdateAPAddress(string input)
-        {
-            apAddress = input;
-        }
-
     }
 
     [HarmonyPatch(typeof(RunManager))]
