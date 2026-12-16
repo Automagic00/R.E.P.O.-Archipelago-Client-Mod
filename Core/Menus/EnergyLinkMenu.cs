@@ -16,7 +16,6 @@ namespace RepoAP
         private static int sliderValue;
         private const string goldColor = "#bf7c08";
         private const string whiteColor = "#edebe6";
-
         private const string redColor = "#7a000e";
         private const string greenColor = "#00ad2e";
 

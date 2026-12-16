@@ -11,16 +11,16 @@ namespace RepoAP.APLinks {
 
 		private static BigInteger CachedGlobalBankEnergyCharge = 0; // cached values to prevent timeouts
 		
-		internal static void InitEnergyLink(ArchipelagoSession session) 
+		internal static void InitEnergyLink() 
         {
-			GlobalBankDataStorageKey = "EnergyLink" + session.ConnectionInfo.Team.ToString();
+			GlobalBankDataStorageKey = "EnergyLink" + Plugin.GetConnection().session.ConnectionInfo.Team.ToString();
                 
             // Prevent duplicate subscriptions if initialized more than once
-			session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey].OnValueChanged -= OnGlobalBankEnergyUpdatedExternallyCallback;
-			session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey].OnValueChanged += OnGlobalBankEnergyUpdatedExternallyCallback;
+			Plugin.GetConnection().session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey].OnValueChanged -= OnGlobalBankEnergyUpdatedExternallyCallback;
+			Plugin.GetConnection().session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey].OnValueChanged += OnGlobalBankEnergyUpdatedExternallyCallback;
 
-			session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey].Initialize(0);
-			session.DataStorage[GlobalBankDataStorageKey].GetAsync().ContinueWith(task =>
+			Plugin.GetConnection().session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey].Initialize(0);
+			Plugin.GetConnection().session.DataStorage[GlobalBankDataStorageKey].GetAsync().ContinueWith(task =>
 			{
 				CachedGlobalBankEnergyCharge = task.Result.ToObject<BigInteger>();
 			});
@@ -40,6 +40,7 @@ namespace RepoAP.APLinks {
 
         internal static bool EnergyLinkEnabled()
         {
+			//return false;
             return (bool)Plugin.connection.slotData["energy_link"];
         }
 

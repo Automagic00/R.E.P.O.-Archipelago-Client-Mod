@@ -37,8 +37,8 @@ namespace RepoAP
                 return;
             Plugin.Logger.LogInfo("Syncing ap data with clients");
             PhotonView photonView = inst.GetComponent<PhotonView>(); 
-            object[] p = new object[] { APSave.saveData.pellysGathered.ToArray<string>(), APSave.saveData.valuablesGathered.ToArray<string>(), 
-                APSave.saveData.monsterSoulsGathered.ToArray<string>(), APSave.saveData.locationsScouted.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.ToJson(full:true) ), 
+            object[] p = new object[] { LocationUtils.GetPellysGathered().ToArray<string>(), LocationUtils.GetValuablesGathered().ToArray<string>(), 
+                LocationUtils.GetMonsterSoulsGathered().ToArray<string>(), APSave.saveData.locationsScouted.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.ToJson(full:true) ), 
                 APSave.saveData.pellysRequired, APSave.saveData.valuableHunt, APSave.saveData.monsterHunt, APSave.saveData.trapsUsed };  
             photonView.RPC(nameof(CustomRPCs.SyncSlotDataWithClientsRpc), RpcTarget.Others, p);    // using RpcTarget.All here may have created a race condition with APSaveData.CheckCompletion when both are called after a level is complete
         }
@@ -88,9 +88,9 @@ namespace RepoAP
         {
             APSave.saveData ??= new APSaveData();
             //APSave.saveData.locationsChecked =                            // not needed by clients
-            APSave.saveData.pellysGathered = pellys_gathered.ToList<string>();               // needed for PhysGrabObjectPatch
-            APSave.saveData.valuablesGathered = valuables_gathered.ToList<string>();         // needed for PhysGrabObjectPatch
-            APSave.saveData.monsterSoulsGathered = monster_souls_gathered.ToList<string>();  // needed for PhysGrabObjectPatch
+            LocationUtils.SetPellysGathered(pellys_gathered.ToList<string>());               // needed for PhysGrabObjectPatch
+            LocationUtils.SetValuablesGathered(valuables_gathered.ToList<string>());         // needed for PhysGrabObjectPatch
+            LocationUtils.SetMonsterSoulsGathered(monster_souls_gathered.ToList<string>());  // needed for PhysGrabObjectPatch
             //APSave.saveData.shopItemsPurchased =                          // not used at all
             //APSave.saveData.shopStockSlotData = shop_stock;               // not needed by clients
             //APSave.saveData.shopStockReceived =                           // not needed by clients

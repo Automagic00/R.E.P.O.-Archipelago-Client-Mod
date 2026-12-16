@@ -9,11 +9,11 @@ namespace RepoAP
 
         public static DeathLinkService deathLinkService;
 
-        public static void InitDeathLink(ArchipelagoSession session)
+        public static void InitDeathLink()
         {
             if (DeathLinkEnabled())
             {
-                deathLinkService = session.CreateDeathLinkService();
+                deathLinkService = Plugin.GetConnection().session.CreateDeathLinkService();
                 deathLinkService.EnableDeathLink();
                 
                 // Prevent duplicate subscriptions if initialized more than once
@@ -33,7 +33,7 @@ namespace RepoAP
 
         public static void SendDeathLink()
         {
-            if (Plugin.GetConnection().connected && SemiFunc.IsMasterClientOrSingleplayer() && DeathLinkEnabled() && deathLinkService != null)
+            if (ArchipelagoConnection.connected && SemiFunc.IsMasterClientOrSingleplayer() && DeathLinkEnabled() && deathLinkService != null)
             {
                 deathLinkService.SendDeathLink(new DeathLink(Plugin.GetConnection().session.Players.ActivePlayer.Name, $"{Plugin.GetConnection().session.Players.ActivePlayer.Name} got scrapped by the Taxman."));
             }

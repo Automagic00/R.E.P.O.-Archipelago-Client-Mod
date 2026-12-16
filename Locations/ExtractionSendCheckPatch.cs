@@ -28,25 +28,25 @@ namespace RepoAP
                //If extracted item is a pelly, send a corresponding check
                if (valuableObject.name.Contains("Pelly"))
                {
-                  Plugin.connection.ActivateCheck(LocationData.PellyNameToID(valuableObject.name + RunManager.instance.levelCurrent.name));
-                  APSave.AddPellyGathered(RunManager.instance.levelCurrent.name+valuableObject.name);
+                  LocationUtils.ActivateCheck(LocationUtils.PellyNameToID(valuableObject.name + RunManager.instance.levelCurrent.name));
+                  LocationUtils.AddPellyGathered(RunManager.instance.levelCurrent.name + valuableObject.name);
                }
                else if (valuableObject.name.Contains("Soul"))
                {
-                  long id = LocationData.MonsterSoulNameToID(valuableObject.name);
-                  if (0 != LocationData.RemoveBaseId(id))
+                  long id = LocationUtils.MonsterSoulNameToID(valuableObject.name);
+                  if (0 != LocationUtils.RemoveBaseId(id))
                   {
-                     Plugin.connection.ActivateCheck(id);
-                     APSave.AddMonsterSoulGathered(valuableObject.name);
+                     LocationUtils.ActivateCheck(id);
+                     LocationUtils.AddMonsterSoulGathered(valuableObject.name);
                   }
                }
                else if (valuableObject.name.Contains("Valuable"))
                {
-                  long id = LocationData.ValuableNameToID(valuableObject.name);
-                  if (0 != LocationData.RemoveBaseId(id))
+                  long id = LocationUtils.ValuableNameToID(valuableObject.name);
+                  if (0 != LocationUtils.RemoveBaseId(id))
                   {
-                     Plugin.connection.ActivateCheck(id);
-                     APSave.AddValuableGathered(valuableObject.name);
+                     LocationUtils.ActivateCheck(id);
+                     LocationUtils.AddValuableGathered(valuableObject.name);
                   }
 
                }
@@ -158,25 +158,25 @@ class VehicleInventoryManager
         //If extracted item is a pelly, send a corresponding check
         if (valuableName.Contains("Pelly"))
         {
-            Plugin.connection.ActivateCheck(LocationData.PellyNameToID(valuableName + RunManager.instance.levelCurrent.name));
-            APSave.AddPellyGathered(RunManager.instance.levelCurrent.name + valuableName);
+            LocationUtils.ActivateCheck(LocationUtils.PellyNameToID(valuableName + RunManager.instance.levelCurrent.name));
+            LocationUtils.AddPellyGathered(RunManager.instance.levelCurrent.name + valuableName);
         }
         else if (valuableName.Contains("Soul"))
         {
-            long id = LocationData.MonsterSoulNameToID(valuableName);
-            if (0 != LocationData.RemoveBaseId(id))
+            long id = LocationUtils.MonsterSoulNameToID(valuableName);
+            if (0 != LocationUtils.RemoveBaseId(id))
             {
-                Plugin.connection.ActivateCheck(id);
-                APSave.AddMonsterSoulGathered(valuableName);
+                LocationUtils.ActivateCheck(id);
+                LocationUtils.AddMonsterSoulGathered(valuableName);
             }
         }
         else if (valuableName.Contains("Valuable"))
         {
-            long id = LocationData.ValuableNameToID(valuableName);
-            if (0 != LocationData.RemoveBaseId(id))
+            long id = LocationUtils.ValuableNameToID(valuableName);
+            if (0 != LocationUtils.RemoveBaseId(id))
             {
-                Plugin.connection.ActivateCheck(id);
-                APSave.AddValuableGathered(valuableName);
+                LocationUtils.ActivateCheck(id);
+                LocationUtils.AddValuableGathered(valuableName);
             }
 
         }

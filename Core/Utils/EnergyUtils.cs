@@ -13,15 +13,15 @@ namespace RepoAP.APLinks {
         public static string LocalEnergyDataStorageKey = Plugin.apSlot + "-Energy";
 		private static int CachedTruckEnergyCharge = 0; // cached values to prevent timeouts
 		
-		internal static void InitEnergyUtils(ArchipelagoSession session) 
+		internal static void InitEnergyUtils() 
         {
 			// Prevent duplicate subscriptions if initialized more than once.
-			session.DataStorage[EnergyUtils.LocalEnergyDataStorageKey].OnValueChanged -= OnTruckEnergyUpdatedExternallyCallback;
-			session.DataStorage[EnergyUtils.LocalEnergyDataStorageKey].OnValueChanged += OnTruckEnergyUpdatedExternallyCallback;
+			Plugin.GetConnection().session.DataStorage[EnergyUtils.LocalEnergyDataStorageKey].OnValueChanged -= OnTruckEnergyUpdatedExternallyCallback;
+			Plugin.GetConnection().session.DataStorage[EnergyUtils.LocalEnergyDataStorageKey].OnValueChanged += OnTruckEnergyUpdatedExternallyCallback;
 
 			// Set the defaults only if the key/value doesn't already exist.
-			session.DataStorage[EnergyUtils.LocalEnergyDataStorageKey].Initialize(10);
-			session.DataStorage[LocalEnergyDataStorageKey].GetAsync().ContinueWith(task =>
+			Plugin.GetConnection().session.DataStorage[EnergyUtils.LocalEnergyDataStorageKey].Initialize(10);
+			Plugin.GetConnection().session.DataStorage[LocalEnergyDataStorageKey].GetAsync().ContinueWith(task =>
 			{
 				CachedTruckEnergyCharge = task.Result.ToObject<int>();
 			});
@@ -30,7 +30,7 @@ namespace RepoAP.APLinks {
 
 			if (EnergyLinkUtils.EnergyLinkEnabled())
 			{
-				EnergyLinkUtils.InitEnergyLink(session);
+				EnergyLinkUtils.InitEnergyLink();
 			}
 		}
 
