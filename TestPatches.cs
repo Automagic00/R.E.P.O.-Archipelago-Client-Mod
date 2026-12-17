@@ -45,10 +45,9 @@ namespace RepoAP {
         }
     }*/ 
 
-/*
     // Player must be spawned in for these to work. If there's no player (i.e. you're in a title or loading screen)
     // these will do nothing
-
+/*
     [HarmonyPatch(typeof(PlayerController), "Update")]
     class DebugKeys {
         [HarmonyPrefix]
@@ -57,7 +56,7 @@ namespace RepoAP {
             if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) {
                 if (Input.GetKeyDown(KeyCode.F1)) {
                     Debug.Log("Shift + F1 Pressed");
-                    EnergyUtils.InitEnergyUtils(Plugin.GetConnection().session);
+                    EnergyUtils.InitEnergyUtils();
                 }
                 else if (Input.GetKeyDown(KeyCode.F2)) {
                     Debug.Log("Shift + F2 Pressed");
@@ -143,7 +142,6 @@ namespace RepoAP {
         }
     }
 */
-
     class DebugCommands
     {
         internal static void RegisterDebugCommands()
@@ -152,7 +150,7 @@ namespace RepoAP {
             var tryConnectCommand = new DebugCommandHandler.ChatCommand("tryconnect", "Attempts to connect to a multiworld server using the default arguments from the plugin config.", 
                 TryConnect, Suggest, () => { return true; });
             var logCompletionStatusCommand = new DebugCommandHandler.ChatCommand("logcompletionstatus", "Prints a detailed report on the multiworld slot completion status in the output log.", 
-                LogCompletionData, Suggest, delegate { return Plugin.connection.connected; });
+                LogCompletionData, Suggest, delegate { return ArchipelagoConnection.connected; });
             var logCurrentLevelCommand = new DebugCommandHandler.ChatCommand("logcurrentlevelname", "Prints the name of the current level in the output log.", (isDebugConsole, args) =>
             {
                 Plugin.Logger.LogInfo($"Current Level: {RunManager.instance.levelCurrent.name}");
@@ -166,7 +164,7 @@ namespace RepoAP {
             var logValuableWeightsCommand = new DebugCommandHandler.ChatCommand("logvaluableweights", "Prints the size categories of the current level's valuables in the output log.", 
                 LogValuableWeightInfo, Suggest, SemiFunc.RunIsLevel);
             var logReceivedItemsCommand = new DebugCommandHandler.ChatCommand("logreceiveditems", "Prints the names of all items received from the multiworld in the output log.",
-                LogAPItemsReceived, Suggest, delegate { return Plugin.connection.connected; });
+                LogAPItemsReceived, Suggest, delegate { return ArchipelagoConnection.connected; });
             //var logEnemiesCommand = new DebugCommandHandler.ChatCommand("logenemies", "Prints the names and mass of all enemies in the output log.", LogEnemyMass, Suggest, SemiFunc.RunIsLevel);
 
             REPOLib.Modules.Commands.RegisterCommand(logStoreItemsCommand);
@@ -195,7 +193,7 @@ namespace RepoAP {
         }
         private static void LogCompletionData(bool isDebugConsole, string[] args)
         {
-            if (!Plugin.connection.connected)
+            if (!ArchipelagoConnection.connected)
             {
                 DebugCommandHandler.instance?.CommandFailedEffect();
                 return;
@@ -206,35 +204,38 @@ namespace RepoAP {
             completionOutput += $"\nPellys Required: {APSave.saveData.pellysRequired}";
 
             completionOutput += ("\n\nPellys Gathered: ");
-            if (APSave.saveData.pellysGathered.Count == 0) completionOutput += "\nnone";
-            foreach (string pelly in APSave.saveData.pellysGathered)
+            List<string> pellysGathered = LocationUtils.GetPellysGathered();
+            if (pellysGathered.Count == 0) completionOutput += "\nnone";
+            foreach (string pelly in pellysGathered)
             {
                 completionOutput += ($"\n- {pelly}");
             }
+            List<string> valuablesGathered = LocationUtils.GetValuablesGathered();
             completionOutput += "\n\nValuables Gathered: ";
-            if (APSave.saveData.valuablesGathered.Count == 0) completionOutput += "\nnone";
-            foreach (string valuable in APSave.saveData.valuablesGathered)
+            if (valuablesGathered.Count == 0) completionOutput += "\nnone";
+            foreach (string valuable in valuablesGathered)
             {
                 completionOutput += $"\n- {valuable}";
             }
             completionOutput += "\n\nValuables Missing: ";
             foreach (string valuable in LocationNames.all_valuables)
             {
-                if (!APSave.saveData.valuablesGathered.Contains(valuable))
+                if (!valuablesGathered.Contains(valuable))
                 {
                     completionOutput += $"\n- Missing {valuable}";
                 }
             }
+            List<string> monsterSoulsGathered = LocationUtils.GetMonsterSoulsGathered();
             completionOutput += "\n\nMonster Souls Gathered: ";
-            if (APSave.saveData.monsterSoulsGathered.Count == 0) completionOutput += "\nnone";
-            foreach (string soul in APSave.saveData.monsterSoulsGathered)
+            if (monsterSoulsGathered.Count == 0) completionOutput += "\nnone";
+            foreach (string soul in monsterSoulsGathered)
             {
                 completionOutput += $"\n- {soul}";
             }
             completionOutput += "\n\nMonster Souls Missing: ";
             foreach (string soul in LocationNames.all_monster_souls)
             {
-                if (!APSave.saveData.monsterSoulsGathered.Contains(soul))
+                if (!monsterSoulsGathered.Contains(soul))
                 {
                     completionOutput += $"\n- Missing {soul}";
                 }
@@ -329,7 +330,7 @@ namespace RepoAP {
 
         private static void LogAPItemsReceived(bool isDebugConsole, string[] args)
         {
-            if (!Plugin.connection.connected)
+            if (!ArchipelagoConnection.connected)
             {
                 DebugCommandHandler.instance?.CommandFailedEffect();
                 return;

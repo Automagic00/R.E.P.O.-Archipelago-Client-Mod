@@ -256,7 +256,7 @@ namespace RepoAP
             sunstone_valley_resort
         });
 
-        public static readonly ReadOnlyCollection<string> all_valuables = new ReadOnlyCollection<string>(new List<string>
+        public static readonly ReadOnlyCollection<string> all_valuables_headman_manor = new ReadOnlyCollection<string>(new List<string>
         {
             goblet,
             uranium_mug,
@@ -296,8 +296,11 @@ namespace RepoAP
             grandfather_clock,
             dinosaur,
             golden_statue,
-            coffin,
+            coffin
+        });
 
+        public static readonly ReadOnlyCollection<string> all_valuables_mcjannek_station = new ReadOnlyCollection<string>(new List<string>
+        {
             keycard,
             uranium_petri_dish,
             eraser,
@@ -338,8 +341,11 @@ namespace RepoAP
             heavy_water,
             jackhammer,
             server_rack,
-            cryo_pod,
+            cryo_pod
+        });
 
+        public static readonly ReadOnlyCollection<string> all_valuables_swiftbroom_academy = new ReadOnlyCollection<string>(new List<string>
+        {
             eye_ball,
             diamond,
             bird_skull,
@@ -377,8 +383,11 @@ namespace RepoAP
             dumgolfs_staff,
             sword,
             broom,
-            troll_finger,
+            troll_finger
+        });
 
+        public static readonly ReadOnlyCollection<string> all_valuables_museum_of_human_art = new ReadOnlyCollection<string>(new List<string>
+        {
             tooth,
             silverfish,
             rubendoll,
@@ -417,8 +426,11 @@ namespace RepoAP
             milk,
             tall_guy,
             blender,
-            traffic_light,
+            traffic_light
+        });
 
+        public static readonly ReadOnlyCollection<string> all_valuables_sunstone_valley_resort = new ReadOnlyCollection<string>(new List<string>
+        {
             golden_coin,
             golden_horse_shoe,
             golden_lock,
@@ -455,6 +467,15 @@ namespace RepoAP
             explosive_tower,
             zero_grav_crystal
         });
+
+        public static readonly ReadOnlyCollection<string> all_valuables = new ReadOnlyCollection<string>(
+                all_valuables_headman_manor
+                .Concat(all_valuables_mcjannek_station)
+                .Concat(all_valuables_swiftbroom_academy)
+                .Concat(all_valuables_museum_of_human_art)
+                .Concat(all_valuables_sunstone_valley_resort)
+                .ToList()
+        );
 
         // ---- Monster Souls ----
         public const string animal_soul = "Animal Soul";

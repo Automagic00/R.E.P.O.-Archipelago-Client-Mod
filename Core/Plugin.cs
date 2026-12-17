@@ -117,10 +117,11 @@ namespace RepoAP
         public static void ProcessItems()
         {
             //Debug.Log("Update");
-            if (!connection.connected) return;
+            if (!ArchipelagoConnection.connected) 
+                return;
+                
             connection.checkItemsReceived?.MoveNext();
             connection.incomingItemHandler?.MoveNext();
-            connection.outgoingItemHandler?.MoveNext();
             connection.messageHandler?.MoveNext();
         }
 

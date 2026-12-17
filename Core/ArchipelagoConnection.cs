@@ -25,7 +25,6 @@ namespace RepoAP
         
         public ArchipelagoSession session = null;
         public IEnumerator<bool> incomingItemHandler;
-        public IEnumerator<bool> outgoingItemHandler;
         public IEnumerator<bool> checkItemsReceived;
         public IEnumerator<bool> messageHandler;
         public event TickEventHandler TickInLevel;
@@ -60,9 +59,9 @@ namespace RepoAP
 
         }
 
-        public bool connected
+        public static bool connected
         {
-            get { return session != null ? session.Socket.Connected : false; }
+            get { return Plugin.GetConnection().session != null ? Plugin.GetConnection().session.Socket.Connected : false; }
         }
 
         public async Task TryConnect(string address, int port, string pass, string player)
@@ -103,7 +102,6 @@ namespace RepoAP
             try {
                 await session.ConnectAsync();
                 result = await session.LoginAsync("R.E.P.O", player, ItemsHandlingFlags.AllItems, requestSlotData: true, password: pass);
-                //result = session.TryConnectAndLogin("R.E.P.O", player, ItemsHandlingFlags.AllItems, requestSlotData: true, password: pass);
 
                 if (result is LoginSuccessful LoginSuccess) {
 
@@ -117,29 +115,27 @@ namespace RepoAP
                     string version = slotData.TryGetValue("world_version", out object ver_str) ? (string)ver_str : "";
                     Plugin.Logger.LogInfo($"Mod version is '{MyPluginInfo.PLUGIN_VERSION}'. Apworld version is '{version}'.");
                     APSave.Init();
-                    APSave.ScoutLocations();
+                    await APSave.ScoutLocations();
 
                         //Send a message if in a gameplay level
-                        if (!SemiFunc.MenuLevel()) {
-                            messageData md = new messageData($"Successfully Connected!", UnityEngine.Color.white, UnityEngine.Color.green, 3f);
-                            messageItems.Enqueue(md);
-                        }
+                    if (!SemiFunc.MenuLevel()) {
+                        messageData md = new messageData($"Successfully Connected!", UnityEngine.Color.white, UnityEngine.Color.green, 3f);
+                        messageItems.Enqueue(md);
+                    }
 
-                    DeathLinkUtils.InitDeathLink(session);
-                    EnergyUtils.InitEnergyUtils(session);
+                    LocationUtils.InitLocationUtils();
+                    DeathLinkUtils.InitDeathLink();
+                    EnergyUtils.InitEnergyUtils();
 
                     DamageLinkUtils.InitDamageLink(session);
 
                     TickInLevel += TrapHandler.UseTrapPatch;
 
                     session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-levelsCompleted"].Initialize(0);
-                    session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-pellysGathered"].Initialize(new List<string>());
-                    session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-valuablesGathered"].Initialize(new List<string>());
-                    session.DataStorage[$"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-monsterSoulsGathered"].Initialize(new List<string>());
                     APSave.saveData.trapsUsed[ItemNames.monster_trap] = 0; APSave.saveData.trapsUsed[ItemNames.audit_trap] = 0; APSave.saveData.trapsUsed[ItemNames.lure_trap] = 0; APSave.saveData.trapsUsed[ItemNames.moon_phase_trap] = 0;
                     session.DataStorage[$"REPO-{Plugin.connection.session.Players.GetPlayerName(Plugin.connection.session.ConnectionInfo.Slot)}-trapsUsed"].Initialize(JObject.FromObject(APSave.saveData.trapsUsed));
 
-                    _ = Plugin.connection.SyncCompletionProgress(APSave.saveData.levelsCompleted, APSave.saveData.pellysGathered, APSave.saveData.valuablesGathered, APSave.saveData.monsterSoulsGathered);
+                    _ = Plugin.connection.SyncCompletionProgress(APSave.saveData.levelsCompleted);
                 }
                 else
                 {
@@ -162,7 +158,6 @@ namespace RepoAP
                 }
                 
                 incomingItemHandler = IncomingItemHandler();
-                outgoingItemHandler = OutgoingItemHandler();
                 checkItemsReceived = CheckItemsReceived();
 
                 if (SemiFunc.MenuLevel())
@@ -178,6 +173,10 @@ namespace RepoAP
                     connectingPage.ClosePage(false);
                     APConnectMenuBuilder.BuildPopup();
                 }
+
+                // Any checks that were gotten while disconnected would have been saved to the APSaveData file.
+                // We need to send out those checks and clear out that file
+                await LocationUtils.ResendUnsentChecks();
             }
             catch (Exception e) 
             {
@@ -232,6 +231,7 @@ namespace RepoAP
                 //checkItemsReceived = null;
                 incomingItems = new ConcurrentQueue<(ItemInfo NetworkItem, int ItemIndex)>();
                 outgoingItems = new ConcurrentQueue<SerializableItemInfo>();
+                LocationUtils.TeardownLocationUtils();
                 DeathLinkUtils.TeardownDeathLink();
                 EnergyUtils.TeardownEnergyUtils();
                 DamageLinkUtils.TeardownDamageLink();
@@ -262,65 +262,6 @@ namespace RepoAP
             {
                 Plugin.Logger.LogWarning("Failure in reconnecting: " + e.Message);
             }
-        }
-
-        public void ActivateCheck(long locationID)
-        {
-            if (!APSave.saveData.locationsChecked.Contains(locationID))
-            {
-                Plugin.Logger.LogInfo("Checked Location " + locationID);
-                session.Locations.CompleteLocationChecksAsync(locationID);
-
-                //Debug.Log("TrySave");
-                APSave.AddLocationChecked(locationID);
-
-                //Debug.Log("TrySync");
-                if (APSave.saveData.locationsScouted.ContainsKey(locationID))
-                {
-                    outgoingItems.Enqueue(APSave.saveData.locationsScouted[locationID]);
-                }
-                else
-                {
-                    session.Locations.ScoutLocationsAsync(locationID)
-                        .ContinueWith(locationInfoPacket =>
-                        {
-                            foreach (ItemInfo itemInfo in locationInfoPacket.Result.Values)
-                            {
-                                outgoingItems.Enqueue(itemInfo.ToSerializable());
-                            }
-                        });
-                }
-            }
-        }
-        
-        /*public void SyncLocations()
-        {
-            int serverLocCount = session.Locations.AllLocationsChecked.Count;
-            Dictionary<string, int> clientLocCount = StatsManager.instance.dictionaryOfDictionaries["archipelago items sent to other players"];
-
-            if (serverLocCount != clientLocCount.Count)
-            {
-                Plugin.Logger.LogWarning("Locations Unsynced, resyncing...");
-                Dictionary<string,int> clientLocs = StatsManager.instance.dictionaryOfDictionaries["Locations Obtained"];
-                Plugin.Logger.LogInfo("Server: " + serverLocCount + "\nClient Count: " + clientLocCount + "\nClient Raw: " + clientLocs.Count);
-
-                //foreach (string location in clientLocs)
-                //{
-                //    ActivateCheck(long.Parse(location));
-                //}
-            }
-        }*/
-
-        public string GetLocationName(long id)
-        {
-            string locationName = session.Locations.GetLocationNameFromId(id);
-            return locationName;
-        }
-
-        public long GetLocationID(string name)
-        {
-            long id = session.Locations.GetLocationIdFromName("R.E.P.O", name);
-            return id;
         }
 
         public string GetItemName(long id)
@@ -370,35 +311,6 @@ namespace RepoAP
 
                 messageDelay = 3.5f;
                 Plugin.customRPCManager.CallFocusTextRPC(messageData.message, messageData.mainCol, messageData.flashCol, messageData.time, Plugin.customRPCManagerObject);
-                yield return true;
-            }
-        }
-        private IEnumerator<bool> OutgoingItemHandler()
-        {
-            while (connected)
-            {
-                if (!outgoingItems.TryDequeue(out var networkItem))
-                {
-                    yield return true;
-                    continue;
-                }
-
-                var itemName = networkItem.ItemName;
-                var location = networkItem.LocationName;
-                var locID = networkItem.LocationId;
-                var receiver = session.Players.GetPlayerName(networkItem.Player);
-
-                Plugin.Logger.LogInfo("Sent " + itemName + " at " + location + " for " + receiver);
-
-                if (networkItem.Player != session.ConnectionInfo.Slot)
-                {
-                    
-                    //CrabFile.current.SetInt("archipelago items sent to other players", CrabFile.current.GetInt("archipelago items sent to other players") + 1);
-                    //CrabFile.current.SetString("Locations Obtained", CrabFile.current.GetString("Locations Obtained") + locID + ",");
-                    
-                }
-
-
                 yield return true;
             }
         }
@@ -487,21 +399,15 @@ namespace RepoAP
          * @param valuables_gathered A list of valuables the player has gathered.
          * @param monster_souls_gathered A list of monster souls the player has gathered.
          */
-        public async Task SyncCompletionProgress(long levels_completed, List<string> pellys_gathered, List<string> valuables_gathered, List<string> monster_souls_gathered) 
+        public async Task SyncCompletionProgress(long levels_completed) 
         {
             if (connected)
             {
                 Plugin.Logger.LogInfo("Syncing completion progress to Archipelago data storage...");
 
                 Task<long> getLevelsCompleted = SyncAPClientServerData($"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-levelsCompleted", levels_completed);
-                Task<List<string>> getPellysGathered = SyncAPClientServerData($"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-pellysGathered", pellys_gathered);
-                Task<List<string>> getValuablesGathered = SyncAPClientServerData($"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-valuablesGathered", valuables_gathered);
-                Task<List<string>> getMonsterSoulsGathered = SyncAPClientServerData($"REPO-{session.Players.GetPlayerName(session.ConnectionInfo.Slot)}-monsterSoulsGathered", monster_souls_gathered);
                 APSave.saveData.trapsUsed = await Plugin.connection.session.DataStorage[$"REPO-{Plugin.connection.session.Players.GetPlayerName(Plugin.connection.session.ConnectionInfo.Slot)}-trapsUsed"].GetAsync<Dictionary<string, int>>();
                 APSave.saveData.levelsCompleted = await getLevelsCompleted;
-                APSave.saveData.pellysGathered = await getPellysGathered;
-                APSave.saveData.valuablesGathered = await getValuablesGathered;
-                APSave.saveData.monsterSoulsGathered = await getMonsterSoulsGathered;
 
 				Plugin.Logger.LogInfo("Data storage sync complete");
                 // shopStockReceived gets updated when connecting, so we don't need to store it on the server

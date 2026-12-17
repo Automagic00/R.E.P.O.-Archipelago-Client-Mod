@@ -278,7 +278,7 @@ namespace RepoAP
                     return;
                 }*/
                 APSave.AddStockReceived();
-                APSave.UpdateAvailableItems();
+                APSave.UpdateAvailableShopItems();
             }
             else if (itemName.Contains("Upgrade") || itemName.Contains("Item Health Pack"))
             {
@@ -296,13 +296,13 @@ namespace RepoAP
                     Plugin.Logger.LogDebug("Item " + itemName + " has already been received. Skipping...");
             }
 
+            ChecksListMenuBuilder.RefreshPage();
         }
 
         public static string IdToItemName(long itemId)
         {
             return itemIDToName[itemId];
         }
-
 
         public static long RemoveBaseId(long id)
         {

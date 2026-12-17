@@ -48,20 +48,20 @@ namespace RepoAP
 
                     if(hasSoul)
                     {
-                        id = LocationData.MonsterSoulNameToID(name);
-                        wasCollected = APSave.WasMonsterSoulGathered(name);
+                        id = LocationUtils.MonsterSoulNameToID(name);
+                        wasCollected = LocationUtils.WasMonsterSoulGathered(name);
                         huntObjective = APSave.saveData.monsterHunt;
                     }
                     else if(hasPelly)
                     {
-                        id = LocationData.PellyNameToID(name + RunManager.instance.levelCurrent.name);
-                        wasCollected = APSave.WasPellyGathered(name, RunManager.instance.levelCurrent.name);
+                        id = LocationUtils.PellyNameToID(name + RunManager.instance.levelCurrent.name);
+                        wasCollected = LocationUtils.WasPellyGathered(name, RunManager.instance.levelCurrent.name);
                         huntObjective = APSave.saveData.pellySpawning;
                     }
                     else if (hasValuable)
                     {
-                        id = LocationData.ValuableNameToID(name);
-                        wasCollected = APSave.WasValuableGathered(name);
+                        id = LocationUtils.ValuableNameToID(name);
+                        wasCollected = LocationUtils.WasValuableGathered(name);
                         huntObjective = APSave.saveData.valuableHunt;
                     }
 
@@ -102,7 +102,7 @@ namespace RepoAP
                     }
                 }
 
-                name = LocationData.GetBaseName(name);
+                name = LocationUtils.GetBaseName(name);
                 SemiFunc.UIItemInfoText(null, $"{name}{label}");
             }
         }
