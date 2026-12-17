@@ -12,6 +12,7 @@ namespace RepoAP
     {
         private const string whiteColor = "#edebe6"; // white means collected
         private const string redColor = "#7a000e";  // red means not accessible
+        private const string yellowColor = "#efff0be3";  // yellow means glitched logic
         private const string greenColor = "#00ad2e";    // green means accessible
 
         private static REPOPopupPage repoPage = null;
@@ -452,6 +453,11 @@ namespace RepoAP
             return "<size=14><color=" + redColor + ">";
         }
 
+        private static string GetHeaderLabelYellow()
+        {
+            return "<size=14><color=" + yellowColor + ">";
+        }
+
         private static string GetHeaderLabelGreen()
         {
             return "<size=14><color=" + greenColor + ">";
@@ -887,9 +893,8 @@ namespace RepoAP
         private static string GetHeaderLabelSouls()
         {
             string header = "";
-            long combat_logic = (long)Plugin.connection.slotData["combat_logic"];
-            //Plugin.Logger.LogInfo("combat logic is: " + combat_logic);
 
+            long combat_logic = (long)Plugin.connection.slotData["combat_logic"];
             bool combatInLogic = false;
 
             if(combat_logic == 0) // easy requires guns or explosives
@@ -931,7 +936,7 @@ namespace RepoAP
 
             // No green items but we're missing some souls still
             else if(isMissingSoul)
-                header = GetHeaderLabelRed();
+                header = GetHeaderLabelYellow(); // Can always get every soul, even if it's not in logic right now
 
             // We must have all souls collected
             else
@@ -950,7 +955,7 @@ namespace RepoAP
             if(LocationUtils.GetMonsterSoulsGathered().Contains(soulName))
                 return "<size=12><color=" + whiteColor + ">" + soulName;
 
-            long combat_logic = 1;
+            long combat_logic = (long)Plugin.connection.slotData["combat_logic"];
             bool combatInLogic = false;
 
             if(combat_logic == 0) // easy requires guns or explosives
@@ -972,7 +977,7 @@ namespace RepoAP
                     (combat_logic == 1 && HasEnoughStrengthForMonster(soulName))) // soul is in logic if the stength table matches
                     return "<size=12><color=" + greenColor + ">" + soulName;
 
-            return "<size=12><color=" + redColor + ">" + soulName;
+            return "<size=12><color=" + yellowColor + ">" + soulName; // Can always get every soul, even if it's not in logic right now
         }
     
         private static string GetHeaderLabelShop()

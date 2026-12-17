@@ -32,8 +32,11 @@ namespace RepoAP.APLinks
 
         public static void TeardownDamageLink()
         {
-            damageLinkService.OnDamageLinkReceived -= HandleIncomingDamageLink;
-            damageLinkService = null;
+            if(damageLinkService != null)
+            {
+                damageLinkService.OnDamageLinkReceived -= HandleIncomingDamageLink;
+                damageLinkService = null;
+            }
         }
 
         public static void HandleIncomingDamageLink(DamageLink damageLink)
