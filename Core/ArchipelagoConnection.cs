@@ -21,8 +21,6 @@ namespace RepoAP
 {
     public class ArchipelagoConnection
     {
-        public REPOPopupPage connectingPage;
-        
         public ArchipelagoSession session = null;
         public IEnumerator<bool> incomingItemHandler;
         public IEnumerator<bool> checkItemsReceived;
@@ -89,6 +87,8 @@ namespace RepoAP
                 {
                     Plugin.Logger.LogError("Failed to create archipelago session!");
                     TryDisconnect();
+                    APConnectMenuBuilder.RefreshPage();
+                    return;
                 }
             }
             
@@ -155,6 +155,8 @@ namespace RepoAP
                     }
                     Plugin.Logger.LogWarning(connectFailureMessage);
                     TryDisconnect();
+                    APConnectMenuBuilder.RefreshPage();
+                    return;
                 }
                 
                 incomingItemHandler = IncomingItemHandler();
@@ -170,9 +172,10 @@ namespace RepoAP
                         Plugin.BoundConfig.APSlotName.Value = Plugin.apSlot;
                     }
 
-                    connectingPage.ClosePage(false);
-                    APConnectMenuBuilder.BuildPopup();
                 }
+
+                APConnectMenuBuilder.ClosePage();
+                MainMenuOpenStartPatch.UpdateConnectionDot();
 
                 // Any checks that were gotten while disconnected would have been saved to the APSaveData file.
                 // We need to send out those checks and clear out that file
@@ -183,6 +186,7 @@ namespace RepoAP
                 result = new LoginFailure(e.GetBaseException().Message);
                 Debug.Log(e.GetBaseException().Message);
                 TryDisconnect();
+                APConnectMenuBuilder.RefreshPage();
             }
 		}
 
@@ -240,6 +244,8 @@ namespace RepoAP
                 TickInLevel -= TrapHandler.UseTrapPatch;
                 //Locations.CheckedLocations.Clear();
                 //ItemLookup.ItemList.Clear();
+
+                MainMenuOpenStartPatch.UpdateConnectionDot();
 
                 Plugin.Logger.LogInfo("Disconnected from Archipelago");
             }

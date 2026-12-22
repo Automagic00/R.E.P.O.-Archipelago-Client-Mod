@@ -16,11 +16,22 @@ namespace RepoAP
 {
 	public static class APConnectMenuBuilder
     {
+		private static REPOPopupPage repoPage = null;
+        
+		public static void RefreshPage()
+		{
+			// Only refresh if the page was open
+            if(repoPage != null && repoPage.gameObject.activeInHierarchy)
+            {
+				repoPage.ClosePage(true);
+                BuildPopup();
+            }
+		}
+
 		// AP Connect Menu is on the Main Screen menu
 		public static void BuildPopup()
 		{
-			Plugin.Logger.LogInfo("Building Popup");
-			REPOPopupPage repoPage = MenuAPI.CreateREPOPopupPage("Archipelago", REPOPopupPage.PresetSide.Right, shouldCachePage: false, pageDimmerVisibility: true, spacing: 1.5f);
+			repoPage = MenuAPI.CreateREPOPopupPage("Archipelago", REPOPopupPage.PresetSide.Right, shouldCachePage: false, pageDimmerVisibility: true, spacing: 1.5f);
 			
 			repoPage.AddElement(parent => MenuAPI.CreateREPOLabel("<size=12>Only host player must be connected to AP Server.", parent, new Vector2(380f, 275f)));
 			
@@ -70,10 +81,8 @@ namespace RepoAP
 
 		public static void BuildConnectingPopUp()
         {
-			REPOPopupPage repoPage = MenuAPI.CreateREPOPopupPage("Connecting to Server...", shouldCachePage: false, presetSide: REPOPopupPage.PresetSide.Right, pageDimmerVisibility: true);
+			repoPage = MenuAPI.CreateREPOPopupPage("Connecting to Server...", shouldCachePage: false, presetSide: REPOPopupPage.PresetSide.Right, pageDimmerVisibility: true);
 
-			//repoPage.AddElement(parent => MenuAPI.CreateREPOLabel("<size=12>Connecting...", parent, new Vector2(10, 10)));
-			Plugin.connection.connectingPage = repoPage;
 			repoPage.OpenPage(true);
 		}
 
@@ -171,5 +180,14 @@ namespace RepoAP
             warningPage.OpenPage(true);
         }
 #endif
+		public static void ClosePage()
+		{
+			if(repoPage != null)
+			{
+				repoPage.ClosePage(true);
+				repoPage = null;
+			}
+		}
     }
+
 }

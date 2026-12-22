@@ -40,7 +40,8 @@ namespace RepoAP.APLinks {
 
         internal static bool EnergyLinkEnabled()
         {
-			return (bool)Plugin.connection.slotData["energy_link"];
+			return false;
+			//return (bool)Plugin.connection.slotData["energy_link"];
         }
 
 		public static void OnGlobalBankEnergyUpdatedExternallyCallback(JToken originalValue, JToken newValue, Dictionary<string, JToken> additionalArguments)
