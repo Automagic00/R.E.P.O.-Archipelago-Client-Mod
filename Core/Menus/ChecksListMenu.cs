@@ -393,10 +393,10 @@ namespace RepoAP
         {
             List<string> pellyLabels = new List<string>();
 
-            foreach (string pelly in LocationNames.pellys)
+            foreach (string pellyType in LocationNames.all_pelly_types)
             {
-                bool hasPelly =  LocationUtils.WasPellyGathered(pelly, mapName);
-                pellyLabels.Add(GetPellyLabel(mapName, pelly, hasPelly));
+                bool hasPelly = LocationUtils.WasPellyGathered(pellyType, mapName);
+                pellyLabels.Add(GetPellyLabel(mapName, pellyType, hasPelly));
             }
 
             return pellyLabels;
@@ -894,15 +894,15 @@ namespace RepoAP
         {
             string header = "";
 
-            long combat_logic = (long)Plugin.connection.slotData["combat_logic"];
+            long combatLogic = (long)Plugin.connection.slotData["combat_logic"];
             bool combatInLogic = false;
 
-            if(combat_logic == 0) // easy requires guns or explosives
+            if(combatLogic == 0) // easy requires guns or explosives
             {
                 if(HasRangedUnlocked() || HasExplosivesUnlocked())
                     combatInLogic = true;
             }
-            else if(combat_logic == 1) // medium requires guns, explosives, melee, or stun + enough strength
+            else if(combatLogic == 1) // medium requires guns, explosives, melee, or stun + enough strength
             {
                 if(HasRangedUnlocked() || HasExplosivesUnlocked() || HasMeleeUnlocked())
                     combatInLogic = true;
@@ -919,7 +919,7 @@ namespace RepoAP
                 // Is there something more in Logic
                 if (!monsterSoulsGathered.Contains(soul))
                     if(combatInLogic || 
-                        (combat_logic == 1 && HasEnoughStrengthForMonster(soul))) // soul is in logic if the stength table matches
+                        (combatLogic == 1 && HasEnoughStrengthForMonster(soul))) // soul is in logic if the stength table matches
                 {
                     hasOneCheckAvailable = true;
                     break;
@@ -955,15 +955,15 @@ namespace RepoAP
             if(LocationUtils.GetMonsterSoulsGathered().Contains(soulName))
                 return "<size=12><color=" + whiteColor + ">" + soulName;
 
-            long combat_logic = (long)Plugin.connection.slotData["combat_logic"];
+            long combatLogic = (long)Plugin.connection.slotData["combat_logic"];
             bool combatInLogic = false;
 
-            if(combat_logic == 0) // easy requires guns or explosives
+            if(combatLogic == 0) // easy requires guns or explosives
             {
                 if(HasRangedUnlocked() || HasExplosivesUnlocked())
                     combatInLogic = true;
             }
-            else if(combat_logic == 1) // medium requires guns, explosives, melee, or stun + enough strength
+            else if(combatLogic == 1) // medium requires guns, explosives, melee, or stun + enough strength
             {
                 if(HasRangedUnlocked() || HasExplosivesUnlocked() || HasMeleeUnlocked())
                     combatInLogic = true;
@@ -974,7 +974,7 @@ namespace RepoAP
             // Is there something more in Logic
             if (!LocationUtils.GetMonsterSoulsGathered().Contains(soulName))
                 if(combatInLogic || 
-                    (combat_logic == 1 && HasEnoughStrengthForMonster(soulName))) // soul is in logic if the stength table matches
+                    (combatLogic == 1 && HasEnoughStrengthForMonster(soulName))) // soul is in logic if the stength table matches
                     return "<size=12><color=" + greenColor + ">" + soulName;
 
             return "<size=12><color=" + yellowColor + ">" + soulName; // Can always get every soul, even if it's not in logic right now

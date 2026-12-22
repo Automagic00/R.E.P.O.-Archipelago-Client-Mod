@@ -287,7 +287,7 @@ namespace RepoAP
             Plugin.Logger.LogInfo("Scouting Locations...");
 
             int shop_item_count = 100;
-            int pelly_count = LocationNames.all_pellys.Count * LocationNames.all_levels.Count;
+            int pelly_count = LocationNames.all_pellys.Count;
             int valuable_count = LocationNames.all_valuables.Count;
             int monster_count = LocationNames.all_monster_souls.Count;
 
@@ -304,7 +304,7 @@ namespace RepoAP
             for (int i = 1; i <= shop_item_count; i++) idsToScout[p++] = LocationUtils.AddBaseId(i);
 
             // Pellys
-            for (int i = 1; i <= pelly_count; i++) idsToScout[p++] = LocationUtils.AddBaseId(LocationUtils.pellyOffset + i);
+            for (int i = 0; i < pelly_count; i++) idsToScout[p++] = LocationUtils.AddBaseId(LocationUtils.pellyOffset + i);
 
             // Valuables
             for (int i = 0; i < valuable_count; i++) idsToScout[p++] = LocationUtils.AddBaseId(LocationUtils.valuableOffset + i);
@@ -406,11 +406,16 @@ namespace RepoAP
                 if (RunManager.instance.levels.Contains(RunManager.instance.levelCurrent))
                 {
                     status += $"<br>{{?}} {RunManager.instance.levelCurrent.NarrativeName} Pellys:<br><indent=10%>";
-                    foreach (var pelly in LocationNames.pellys)
+                    for (int i = 0; i < LocationNames.all_pelly_types.Count; i++)
                     {
-                        status += pellysGathered.Any(x => x.Contains(pelly.ToString()) && x.Contains(LocationUtils.GetLevelNameFromRunManagerCurrentLevel())) ?
-                            $"{pelly.ToString().Replace(" Pelly", "")} {{check}} | " :
-                            $"{pelly.ToString().Replace(" Pelly", "")} {{X}} | ";
+                        var pelly = LocationNames.all_pelly_types[i];
+
+                        status += pellysGathered.Any(x => x.Contains(pelly.ToString()) && x.Contains(LocationUtils.GetFullLevelNameFromRunManagerCurrentLevel())) ?
+                            $"{pelly.ToString().Replace(" Pelly", "")} {{check}}" :
+                            $"{pelly.ToString().Replace(" Pelly", "")} {{X}}";
+
+                        if (i < LocationNames.all_pelly_types.Count - 1)
+                            status += " | ";
                     }
                     status += "</indent>";
                 }

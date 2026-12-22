@@ -54,8 +54,8 @@ namespace RepoAP
                     }
                     else if(hasPelly)
                     {
-                        id = LocationUtils.PellyNameToID(name + RunManager.instance.levelCurrent.name);
-                        wasCollected = LocationUtils.WasPellyGathered(name, RunManager.instance.levelCurrent.name);
+                        id = LocationUtils.PellyNameToID(LocationUtils.GetPellyFullLocationNameFromSpanwedPrefabName(name));
+                        wasCollected = LocationUtils.WasPellyGathered(LocationUtils.GetPellyFullLocationNameFromSpanwedPrefabName(name));
                         huntObjective = APSave.saveData.pellySpawning;
                     }
                     else if (hasValuable)

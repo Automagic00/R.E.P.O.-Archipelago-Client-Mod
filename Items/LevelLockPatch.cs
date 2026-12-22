@@ -65,7 +65,7 @@ namespace RepoAP
                 int weight = (int)(100f * ungatheredNonPellyValuables / totalValuables);    // changing the multiplier won't alter the chances
                 foreach (var valuable in allValuables.Where(val => val.PrefabName.Contains("Pelly")))
                 {
-                    weight += LocationUtils.WasPellyGathered(valuable.PrefabName, levelCandidate.name) ? 0 : 5;     // increase the weight by 5 for each uncollected pelly
+                    weight += LocationUtils.WasPellyGathered(LocationUtils.GetPellyFullLocationNameFromSpanwedPrefabName(valuable.PrefabName, levelCandidate.NarrativeName)) ? 0 : 5;     // increase the weight by 5 for each uncollected pelly
                 }
                 Plugin.Logger.LogDebug($"Assigned level {levelCandidate.NarrativeName} a weight of {weight}");
                 weights[levelWeightIndex] = weight;

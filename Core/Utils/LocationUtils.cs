@@ -60,13 +60,31 @@ namespace RepoAP {
             return LocationUtils.locationsChecked;
         }
 
-        public static void AddLocationChecked(long locToAdd)
+        public static void AddLocationChecked(long locationID)
         {
             if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
             {
                 return;
             }
-            locationsChecked.Add(locToAdd);
+            
+            locationsChecked.Add(locationID);
+
+            string locName = Plugin.connection.session.Locations.GetLocationNameFromId(locationID);
+
+            if (locName.Contains("Pelly"))
+            {
+                LocationUtils.AddPellyGathered(locName);
+            }
+
+            if (locName.Contains("Valuable"))
+            {
+                LocationUtils.AddValuableGathered(LocationUtils.ValuableIDToName(locationID));
+            }
+
+            if (locName.Contains("Soul"))
+            {
+                LocationUtils.AddMonsterSoulGathered(LocationUtils.MonsterSoulIDToName(locationID));
+            }
         }
 
         public string GetLocationName(long id)
@@ -235,23 +253,6 @@ namespace RepoAP {
                 
                 LocationUtils.AddLocationChecked(locationID);
 
-                string locName = Plugin.connection.session.Locations.GetLocationNameFromId(locationID);
-
-                if (locName.Contains("Pelly"))
-                {
-                    LocationUtils.AddPellyGathered(locName);
-                }
-
-                if (locName.Contains("Valuable"))
-                {
-                    LocationUtils.AddValuableGathered(LocationUtils.ValuableIDToName(locationID));
-                }
-
-                if (locName.Contains("Soul"))
-                {
-                    LocationUtils.AddMonsterSoulGathered(LocationUtils.MonsterSoulIDToName(locationID));
-                }
-
                 ChecksListMenuBuilder.RefreshPage();
             }
         }
@@ -259,6 +260,28 @@ namespace RepoAP {
         // Pelly Specific
         //
         //
+        public static string GetPellyFullLocationName(string pellyType, string levelName = null)
+        {
+            if (!new[] { LocationNames.standard_pelly, LocationNames.glass_pelly, LocationNames.gold_pelly }.Contains(pellyType))
+            {
+                Plugin.Logger.LogError("Invalid Pelly Type " + pellyType + " passed to GetPellyFullLocationName function. Report this error to a dev");
+                return "";
+            }
+
+            if(levelName == null)
+            {
+                levelName = GetFullLevelNameFromRunManagerCurrentLevel();
+            }
+
+            return levelName + " " + pellyType;
+        }
+
+        public static string GetPellyFullLocationNameFromSpanwedPrefabName(string prefabName, string levelName = null)
+        {
+            string trimmedName = prefabName.Replace("(Clone)", "").Replace("Valuable", "").Replace("Statue", "").Trim();
+            return GetPellyFullLocationName(trimmedName, levelName);
+        }
+
         internal static List<string> GetPellysGathered()
         {
             return pellysGathered;
@@ -276,24 +299,20 @@ namespace RepoAP {
                 return;
             }
 
-            if (LocationNames.all_levels.Any(x => name.Contains(x)))
-            {
-                string replace = LocationNames.all_levels.FirstOrDefault(x => name.Contains(x));
-                int index = LocationNames.all_levels.IndexOf(replace);
-                name.Replace(replace, LocationNames.all_levels_short[index]);
-            }
-            name = name.Replace("Valuable", "").Replace("(Clone)", "");
-
             if (!pellysGathered.Contains(name))
             {
                 pellysGathered.Add(name);
             }
         }
 
-        public static bool WasPellyGathered(string pelly, string level)
+        public static bool WasPellyGathered(string pellyType, string level)
         {
-            pelly = LocationUtils.GetBaseName(pelly);
-            return pellysGathered.Exists(x => x.Contains(level) && x.Contains(pelly));
+            return WasPellyGathered(GetPellyFullLocationName(pellyType, level));
+        }
+
+        public static bool WasPellyGathered(string pellyLocationName)
+        {
+            return pellysGathered.Contains(pellyLocationName);
         }
 
 
@@ -365,7 +384,7 @@ namespace RepoAP {
         //
         //
         const int baseID = 75912022;
-        public const int pellyOffset = 100;
+        public const int pellyOffset = 101;
         public const int valuableOffset = 200;
         public const int monsterOffset = 500;
 
@@ -435,30 +454,10 @@ namespace RepoAP {
 
         public static long PellyNameToID(string name)
         {
-            int offset = pellyOffset;
-            int idx = 1;
-            foreach (string level in LocationNames.all_levels_short)
-            {
-                if( name.Contains(level) )
-                { 
-                    offset += idx;
-                    break;
-                }
-                idx += 3;
-            }
-
-            idx = 0;
-            foreach (string pelly in LocationNames.all_pellys)
-            {
-               if (name.Contains(pelly))
-               {
-                   offset += idx;
-                   break;
-               }
-               idx++;
-            }
-
-            return baseID + offset;
+            int offset = LocationNames.all_pellys.IndexOf(name) ;
+            if(offset == -1)
+                Plugin.Logger.LogError($"{name}'s id not found");
+            return baseID + pellyOffset + offset;
         }
 
         public static long ShopItemToID(string name)
@@ -485,7 +484,29 @@ namespace RepoAP {
             return id + baseID;
         }
 
-        public static string GetLevelNameFromRunManagerCurrentLevel()
+        public static string GetFullLevelNameFromRunManagerCurrentLevel()
+        {
+            // Only used in actual Maps. Calling from lobby or main menu returns empty string
+
+            Plugin.Logger.LogInfo("GetFullLevelNameFromRunManagerCurrentLevel called in level : " + RunManager.instance.levelCurrent.NarrativeName);
+                
+            int i = 0;
+            foreach(string levelName in LocationNames.all_levels)
+            {
+                Plugin.Logger.LogInfo("checking: " + levelName);
+                if (RunManager.instance.levelCurrent.NarrativeName == levelName)
+                    break;
+
+                ++i;
+            }
+            
+            if(i >= LocationNames.all_levels.Count)
+                return "";
+            else
+                return LocationNames.all_levels[i];            
+        }
+
+        public static string GetFullLevelNameFromShortLevelName(string inShortLevelName)
         {
             if(LocationNames.all_levels_short.Count != LocationNames.all_levels.Count)
             {
@@ -493,11 +514,10 @@ namespace RepoAP {
                 return "";
             }
 
-            // Only used in actual Maps. Calling from lobby or main menu returns empty string
             int i = 0;
             foreach(string shorthandLevelName in LocationNames.all_levels_short)
             {
-                if (RunManager.instance.levelCurrent.name.Contains(shorthandLevelName))
+                if (inShortLevelName == shorthandLevelName)
                     break;
 
                 ++i;

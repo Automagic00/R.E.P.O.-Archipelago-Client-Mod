@@ -26,30 +26,26 @@ namespace RepoAP
                //totalHaulField.SetValue(RoundDirector.instance, totalHaul + (int)valuableObject.GetComponent<ValuableObject>().dollarValueCurrent);
 
                //If extracted item is a pelly, send a corresponding check
-               if (valuableObject.name.Contains("Pelly"))
-               {
-                  LocationUtils.ActivateCheck(LocationUtils.PellyNameToID(valuableObject.name + RunManager.instance.levelCurrent.name));
-                  LocationUtils.AddPellyGathered(RunManager.instance.levelCurrent.name + valuableObject.name);
-               }
-               else if (valuableObject.name.Contains("Soul"))
-               {
-                  long id = LocationUtils.MonsterSoulNameToID(valuableObject.name);
-                  if (0 != LocationUtils.RemoveBaseId(id))
-                  {
-                     LocationUtils.ActivateCheck(id);
-                     LocationUtils.AddMonsterSoulGathered(valuableObject.name);
-                  }
-               }
-               else if (valuableObject.name.Contains("Valuable"))
-               {
-                  long id = LocationUtils.ValuableNameToID(valuableObject.name);
-                  if (0 != LocationUtils.RemoveBaseId(id))
-                  {
-                     LocationUtils.ActivateCheck(id);
-                     LocationUtils.AddValuableGathered(valuableObject.name);
-                  }
-
-               }
+                if (valuableObject.name.Contains("Pelly"))
+                {
+                    LocationUtils.ActivateCheck(LocationUtils.PellyNameToID(LocationUtils.GetPellyFullLocationNameFromSpanwedPrefabName(valuableObject.name)));
+                }
+                else if (valuableObject.name.Contains("Soul"))
+                {
+                    long id = LocationUtils.MonsterSoulNameToID(valuableObject.name);
+                    if (0 != LocationUtils.RemoveBaseId(id))
+                    {
+                        LocationUtils.ActivateCheck(id);
+                    }
+                }
+                else if (valuableObject.name.Contains("Valuable"))
+                {
+                    long id = LocationUtils.ValuableNameToID(valuableObject.name);
+                    if (0 != LocationUtils.RemoveBaseId(id))
+                    {
+                        LocationUtils.ActivateCheck(id);
+                    }
+                }
             }
         }
 
@@ -158,8 +154,7 @@ class VehicleInventoryManager
         //If extracted item is a pelly, send a corresponding check
         if (valuableName.Contains("Pelly"))
         {
-            LocationUtils.ActivateCheck(LocationUtils.PellyNameToID(valuableName + RunManager.instance.levelCurrent.name));
-            LocationUtils.AddPellyGathered(RunManager.instance.levelCurrent.name + valuableName);
+            LocationUtils.ActivateCheck(LocationUtils.PellyNameToID(LocationUtils.GetPellyFullLocationNameFromSpanwedPrefabName(valuableName)));
         }
         else if (valuableName.Contains("Soul"))
         {
@@ -167,7 +162,6 @@ class VehicleInventoryManager
             if (0 != LocationUtils.RemoveBaseId(id))
             {
                 LocationUtils.ActivateCheck(id);
-                LocationUtils.AddMonsterSoulGathered(valuableName);
             }
         }
         else if (valuableName.Contains("Valuable"))
@@ -176,7 +170,6 @@ class VehicleInventoryManager
             if (0 != LocationUtils.RemoveBaseId(id))
             {
                 LocationUtils.ActivateCheck(id);
-                LocationUtils.AddValuableGathered(valuableName);
             }
 
         }

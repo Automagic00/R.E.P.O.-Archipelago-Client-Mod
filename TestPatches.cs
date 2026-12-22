@@ -44,10 +44,9 @@ namespace RepoAP {
             }
         }
     }*/ 
-
+/*
     // Player must be spawned in for these to work. If there's no player (i.e. you're in a title or loading screen)
     // these will do nothing
-/*
     [HarmonyPatch(typeof(PlayerController), "Update")]
     class DebugKeys {
         [HarmonyPrefix]

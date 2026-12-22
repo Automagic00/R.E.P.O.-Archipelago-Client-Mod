@@ -82,14 +82,14 @@ namespace RepoAP.Locations
                 _ => ""
             };
             if (willReplaceValuable && valuableGroup != "" && _valuable.PrefabName.Contains("Pelly") ? 
-                LocationUtils.WasPellyGathered(_valuable.PrefabName, RunManager.instance.levelCurrent.name) : 
+                LocationUtils.WasPellyGathered(LocationUtils.GetPellyFullLocationNameFromSpanwedPrefabName(_valuable.PrefabName)) : 
                 LocationUtils.WasValuableGathered(_valuable.PrefabName))
             {
                 string nameBefore = realValuable.PrefabName;
                 // we can do this programmatically if we don't publicize
                 List<PrefabRef> unfoundValuables = [.. ((List<PrefabRef>)AccessTools.Field(typeof(ValuableDirector), valuableGroup).GetValue(__instance)) 
                     .Where(prefab => prefab != realValuable && !(prefab.PrefabName.Contains("Pelly") ? 
-                        LocationUtils.WasPellyGathered(prefab.PrefabName, RunManager.instance.levelCurrent.name) : 
+                        LocationUtils.WasPellyGathered(LocationUtils.GetPellyFullLocationNameFromSpanwedPrefabName(prefab.PrefabName)) : 
                         LocationUtils.WasValuableGathered(prefab.PrefabName)))];
                 if (unfoundValuables.Count == 0)
                 {
