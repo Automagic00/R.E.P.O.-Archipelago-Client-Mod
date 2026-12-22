@@ -16,8 +16,7 @@ namespace RepoAP.APLinks
 
         internal static bool DamageLinkEnabled()
         {
-            return false;
-            //return (Plugin.BoundConfig.OverrideMWDamagelink.Value && Plugin.BoundConfig.Damagelink.Value) || (!Plugin.BoundConfig.OverrideMWDamagelink.Value && (bool)Plugin.connection?.slotData["damage_link"]);
+            return (Plugin.BoundConfig.OverrideMWDamagelink.Value && Plugin.BoundConfig.Damagelink.Value) || (!Plugin.BoundConfig.OverrideMWDamagelink.Value && (bool)Plugin.connection?.slotData["damage_link"]);
         }
 
         public static void InitDamageLink(ArchipelagoSession session)
