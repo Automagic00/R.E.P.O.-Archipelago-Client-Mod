@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Policy;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -14,14 +15,12 @@ using UnityEngine.UIElements;
 
 namespace RepoAP
 {
+    // Do not reference the APSaveData values directly outside of APSave. 
+    // We're trying to clean up this class and there's too many other classes touching the data members
+    // Eventually we want to move this to a private class inside APSave
     class APSaveData
     {
-        //public APConnectionData connectionData = new APConnectionData();
-        public List<long> locationsChecked = new List<long>(); //By Location ID
-        public List<string> pellysGathered = new List<string>();
-        public List<string> valuablesGathered = new List<string>();
-        public List<string> monsterSoulsGathered = new List<string>();
-        //public List<int> shopItemsPurchased = new List<int>();    // unused
+        public List<long> unsentChecks = new List<long>();
         public long shopStockSlotData;
         public int shopStockReceived;
         public Dictionary<long, int> itemsReceived = new Dictionary<long, int>();
@@ -115,76 +114,20 @@ namespace RepoAP
             
         }
 
-        public static void SyncServerLocationsToSave()  // unused?
-        {
-            if (!Plugin.connection.connected)
-            {
-                return;
-            }
-
-            var sesh = Plugin.connection.session;
-
-            var locsChecked = sesh.Locations.AllLocationsChecked;
-
-            foreach (var serverLoc in locsChecked)
-            {
-                if (!GetLocationsChecked().Contains(serverLoc))
-                {
-                    AddLocationChecked(serverLoc);
-                }
-
-                string locName = sesh.Locations.GetLocationNameFromId(serverLoc);
-
-                if (locName.Contains("Pelly"))
-                {
-                    AddPellyGathered(locName);
-                }
-
-                if (locName.Contains("Valuable"))
-                {
-                    AddValuableGathered(LocationData.ValuableIDToName(serverLoc));
-                }
-
-                if (locName.Contains("Soul"))
-                {
-                    AddMonsterSoulGathered(LocationData.MonsterSoulIDToName(serverLoc));
-                }
-            }
-        }
-
-        public static void AddLocationChecked(long locToAdd)
-        {
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
-            {
-                return;
-            }
-            saveData.locationsChecked.Add(locToAdd);
-            ES3.Save<APSaveData>(saveKey, saveData, es3Settings);
-        }
-
-        public static List<long> GetLocationsChecked()
-        {
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
-            {
-                return null;
-            }
-            return ES3.Load<APSaveData>(saveKey, es3Settings).locationsChecked;
-        }
-
         public static List<int> GetShopLocationsChecked()
         {
             if (Plugin.connection.session == null)
             {
                 return null;
             }
-            List<long> allLocs = GetLocationsChecked();
+            List<long> allLocs = LocationUtils.GetLocationsChecked();
             List<int> shopLocs = new List<int>();
 
             foreach (var loc in allLocs)
             {
-                if (LocationData.RemoveBaseId(loc) <= 100)
+                if (LocationUtils.RemoveBaseId(loc) <= 100)
                 {
-                    shopLocs.Add((int)LocationData.RemoveBaseId(loc));
+                    shopLocs.Add((int)LocationUtils.RemoveBaseId(loc));
                 }
             }
 
@@ -216,6 +159,7 @@ namespace RepoAP
             ES3.Save<APSaveData>(saveKey, saveData, es3Settings);
             //Debug.Log("Saved " + itemId);
         }
+        
         public static int GetItemReceivedIndex()
         {
             if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
@@ -244,15 +188,8 @@ namespace RepoAP
             //Debug.Log("Saved " + itemId);
         }
 
-        public static void UpdateAvailableItems()
+        public static List<int> GetSpawnedAPShopItems()
         {
-            if (Plugin.connection.session == null)
-            {
-                return;
-            }
-            Plugin.ShopItemsAvailable = new List<int>();
-            Plugin.ShopItemsBought = GetShopLocationsChecked();
-
             List<int> shopItemsAlreadySpawned = [];
             if (SemiFunc.RunIsShop())
             {
@@ -260,11 +197,24 @@ namespace RepoAP
                     upgrade.GetComponent<ItemAttributes>().item.Equals(StatsManager.instance.itemDictionary[ItemNames.ap_item])).Select(upgrade => upgrade.GetComponent<ItemAttributes>()); // need to get all spawned ap items and make sure new upgrades do not grant the saem item
                 foreach (ItemAttributes item in spawnedShopUpgrades)
                 {
-                    long id = LocationData.ShopItemToID(item.name);
+                    long id = LocationUtils.ShopItemToID(item.name);
                     if (id != 0)
-                        shopItemsAlreadySpawned.Add((int)LocationData.RemoveBaseId(id));
+                        shopItemsAlreadySpawned.Add((int)LocationUtils.RemoveBaseId(id));
                 }
             }
+
+            return shopItemsAlreadySpawned;
+        }
+
+        public static void UpdateAvailableShopItems()
+        {
+            if (Plugin.connection.session == null)
+            {
+                return;
+            }
+            Plugin.ShopItemsAvailable = new List<int>();
+            Plugin.ShopItemsBought = GetShopLocationsChecked();
+            List<int> shopItemsAlreadySpawned = GetSpawnedAPShopItems();
 
             for (int i = 1; i <= (APSave.saveData.shopStockSlotData * (APSave.saveData.shopStockReceived + 1)); i++)
             {
@@ -287,7 +237,7 @@ namespace RepoAP
 
         public static bool IsItemReceived(long id, int count=1)
         {
-            if (!Plugin.connection.connected || !SemiFunc.IsMasterClientOrSingleplayer())
+            if (!ArchipelagoConnection.connected || !SemiFunc.IsMasterClientOrSingleplayer())
             {
                 return false;
             }
@@ -327,7 +277,7 @@ namespace RepoAP
             return ES3.Load<APSaveData>(saveKey, es3Settings).levelsUnlocked;
         }
 
-        public static async void ScoutLocations()
+        public static async Task ScoutLocations()
         {
             if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
             {
@@ -337,7 +287,7 @@ namespace RepoAP
             Plugin.Logger.LogInfo("Scouting Locations...");
 
             int shop_item_count = 100;
-            int pelly_count = LocationNames.all_pellys.Count * LocationNames.all_levels.Count;
+            int pelly_count = LocationNames.all_pellys.Count;
             int valuable_count = LocationNames.all_valuables.Count;
             int monster_count = LocationNames.all_monster_souls.Count;
 
@@ -351,16 +301,16 @@ namespace RepoAP
             int p = 0;
 
             // Shop Items
-            for (int i = 1; i <= shop_item_count; i++) idsToScout[p++] = LocationData.AddBaseId(i);
+            for (int i = 1; i <= shop_item_count; i++) idsToScout[p++] = LocationUtils.AddBaseId(i);
 
             // Pellys
-            for (int i = 1; i <= pelly_count; i++) idsToScout[p++] = LocationData.AddBaseId(LocationData.pellyOffset + i);
+            for (int i = 0; i < pelly_count; i++) idsToScout[p++] = LocationUtils.AddBaseId(LocationUtils.pellyOffset + i);
 
             // Valuables
-            for (int i = 0; i < valuable_count; i++) idsToScout[p++] = LocationData.AddBaseId(LocationData.valuableOffset + i);
+            for (int i = 0; i < valuable_count; i++) idsToScout[p++] = LocationUtils.AddBaseId(LocationUtils.valuableOffset + i);
 
             // Souls
-            for (int i = 0; i < monster_count; i++) idsToScout[p++] = LocationData.AddBaseId(LocationData.monsterOffset + i);
+            for (int i = 0; i < monster_count; i++) idsToScout[p++] = LocationUtils.AddBaseId(LocationUtils.monsterOffset + i);
 
             try
             {
@@ -376,6 +326,7 @@ namespace RepoAP
                 Debug.LogError(e);
             }
 
+            Plugin.Logger.LogInfo("All locations Scouted!");
             ES3.Save<APSaveData>(saveKey, saveData, es3Settings);
         }
 
@@ -391,78 +342,6 @@ namespace RepoAP
         public static SerializableItemInfo GetScoutedShopItem(long id)
         {
             return GetScoutedLocation(id);
-        }
-
-        //For when the player extracts a Pelly
-        public static void AddPellyGathered(string name)
-        {
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
-            {
-                return;
-            }
-
-            
-            if (LocationNames.all_levels.Any(x => name.Contains(x)))
-            {
-                string replace = LocationNames.all_levels.FirstOrDefault(x => name.Contains(x));
-                int index = LocationNames.all_levels.IndexOf(replace);
-                name.Replace(replace, LocationNames.all_levels_short[index]);
-            }
-            name = name.Replace("Valuable", "").Replace("(Clone)", "");
-
-            if (!saveData.pellysGathered.Contains(name))
-            {
-                saveData.pellysGathered.Add(name);
-            }
-            ES3.Save<APSaveData>(saveKey, saveData, es3Settings);
-        }
-
-        //For when the player extracts a Valuable
-        public static void AddValuableGathered(string name)
-        {
-            name = LocationData.GetBaseName(name);
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
-            {
-                return;
-            }
-            if (!saveData.valuablesGathered.Contains(name))
-            {
-                saveData.valuablesGathered.Add(name);
-            }
-            ES3.Save<APSaveData>(saveKey, saveData, es3Settings);
-        }
-
-        //For when the player extracts a Monster Soul
-        public static void AddMonsterSoulGathered(string name)
-        {
-            name = LocationData.GetBaseName(name);
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
-            {
-                return;
-            }
-            if (!saveData.monsterSoulsGathered.Contains(name))
-            {
-                saveData.monsterSoulsGathered.Add(name);
-            }
-            ES3.Save<APSaveData>(saveKey, saveData, es3Settings);
-        }
-
-        public static bool WasValuableGathered(string name)
-        {
-            name = LocationData.GetBaseName(name);
-            return saveData.valuablesGathered.Contains(name);
-        }
-
-        public static bool WasMonsterSoulGathered(string name)
-        {
-            name = LocationData.GetBaseName(name);
-            return saveData.monsterSoulsGathered.Contains(name);
-        }
-
-        public static bool WasPellyGathered(string pelly, string level)
-        {
-            pelly = LocationData.GetBaseName(pelly);
-            return saveData.pellysGathered.Exists(x => x.Contains(level) && x.Contains(pelly));
         }
 
         public static bool CheckCompletion(out string status)
@@ -502,7 +381,8 @@ namespace RepoAP
             {
                 Plugin.Logger.LogInfo("Pellys Gathered:");
 
-                foreach (string pellyName in saveData.pellysGathered)
+                List<string> pellysGathered = LocationUtils.GetPellysGathered();
+                foreach (string pellyName in pellysGathered)
                 {
                     Plugin.Logger.LogInfo($"-{pellyName}");
                     collectedCount++;
@@ -526,11 +406,16 @@ namespace RepoAP
                 if (RunManager.instance.levels.Contains(RunManager.instance.levelCurrent))
                 {
                     status += $"<br>{{?}} {RunManager.instance.levelCurrent.NarrativeName} Pellys:<br><indent=10%>";
-                    foreach (var pelly in LocationNames.pellys)
+                    for (int i = 0; i < LocationNames.all_pelly_types.Count; i++)
                     {
-                        status += saveData.pellysGathered.Any(x => x.Contains(pelly.ToString()) && x.Contains(RunManager.instance.levelCurrent.name)) ?
-                            $"{pelly.ToString().Replace(" Pelly", "")} {{check}} | " :
-                            $"{pelly.ToString().Replace(" Pelly", "")} {{X}} | ";
+                        var pelly = LocationNames.all_pelly_types[i];
+
+                        status += pellysGathered.Any(x => x.Contains(pelly.ToString()) && x.Contains(LocationUtils.GetFullLevelNameFromRunManagerCurrentLevel())) ?
+                            $"{pelly.ToString().Replace(" Pelly", "")} {{check}}" :
+                            $"{pelly.ToString().Replace(" Pelly", "")} {{X}}";
+
+                        if (i < LocationNames.all_pelly_types.Count - 1)
+                            status += " | ";
                     }
                     status += "</indent>";
                 }
@@ -546,9 +431,10 @@ namespace RepoAP
                 totalCount = LocationNames.all_monster_souls.Count;
                 collectedCount = 0;
                 Plugin.Logger.LogDebug("Monster Hunt");
+                List<string> monsterSoulsGathered = LocationUtils.GetMonsterSoulsGathered();
                 foreach(var soul in LocationNames.all_monster_souls)
                 {
-                    if (!saveData.monsterSoulsGathered.Contains(soul))
+                    if (!monsterSoulsGathered.Contains(soul))
                     {
                         Plugin.Logger.LogDebug($"{soul} has not been extracted");
                         goalMet = false;
@@ -571,7 +457,7 @@ namespace RepoAP
                 Plugin.Logger.LogDebug("Valuable Hunt");
                 foreach (var valuable in LocationNames.all_valuables)
                 {
-                    if (!saveData.valuablesGathered.Contains(valuable))
+                    if (!LocationUtils.GetValuablesGathered().Contains(valuable))
                     {
                         Plugin.Logger.LogDebug($"{valuable} has not been extracted");
                         goalMet = false;
@@ -589,13 +475,13 @@ namespace RepoAP
                     foreach (var preset in RunManager.instance.levelCurrent.ValuablePresets)
                     {
                         List<PrefabRef> prefabList = [.. preset.tiny, .. preset.small, .. preset.medium, .. preset.big, .. preset.wide, .. preset.tall, .. preset.veryTall];
-                        levelValuables = [.. levelValuables.Union(prefabList.Select(prefab => LocationData.GetBaseName(prefab.PrefabName)))];
+                        levelValuables = [.. levelValuables.Union(prefabList.Select(prefab => LocationUtils.GetBaseName(prefab.PrefabName)))];
                     }
                     collectedCount = 0;
                     totalCount = levelValuables.Intersect(LocationNames.all_valuables).Count();
                     foreach (string valuable in levelValuables)
                     {
-                        if (saveData.valuablesGathered.Contains(valuable))
+                        if (LocationUtils.GetValuablesGathered().Contains(valuable))
                         {
                             collectedCount++;
                         }
@@ -608,20 +494,35 @@ namespace RepoAP
 
             if(goalMet) Plugin.Logger.LogInfo("All Goals Complete.");
 
-            _ = Plugin.connection.SyncCompletionProgress(completedLevels, APSave.saveData.pellysGathered, APSave.saveData.valuablesGathered, APSave.saveData.monsterSoulsGathered);
+            _ = Plugin.connection.SyncCompletionProgress(completedLevels);
 
             return goalMet;
         }
-    }
-
     
+        public static void AddUnsentCheck(long locationID)
+        {
+            if(!saveData.unsentChecks.Contains(locationID))
+            {
+                saveData.unsentChecks.Add(locationID);
+                ES3.Save<APSaveData>(saveKey, saveData, es3Settings);
+            }
+        }
 
+        public static void RemoveUnsentCheck(long locationId)
+        {
+            if (saveData.unsentChecks.Contains(locationId))
+            {
+                saveData.unsentChecks.Remove(locationId);
+                ES3.Save<APSaveData>(saveKey, saveData, es3Settings);
+            }
+        }
 
-    /*class APConnectionData
-    {
-        string address = "archipelago.gg";
-        string port = "";
-        string password = "";
-        string slot = "";
-    }*/
+        public static long GetNextUnsentCheckId()
+        {
+            if(saveData.unsentChecks.Count > 0)
+                return saveData.unsentChecks[0];
+            else
+                return -1;
+        }
+    }
 }

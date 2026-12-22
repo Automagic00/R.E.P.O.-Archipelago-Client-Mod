@@ -29,20 +29,21 @@ namespace RepoAP.Locations
                 initialized = true;
             }
             int soulsCollected = 0;
+            List<string> monsterSoulsGathered = LocationUtils.GetMonsterSoulsGathered();
             foreach (var soul in LocationNames.all_monster_souls)
             {
-                if (APSave.saveData.monsterSoulsGathered.Contains(soul))
+                if (monsterSoulsGathered.Contains(soul))
                 {
                     soulsCollected++;
                 }
             }
 
-            if (Plugin.connection.session != null && Plugin.connection.connected && (float)soulsCollected / LocationNames.all_monster_souls.Count > 0.5f)
+            if (ArchipelagoConnection.connected && (float)soulsCollected / LocationNames.all_monster_souls.Count > 0.5f)
             {
                 foreach (EnemySetup enemy in _enemiesList.Where(enemy => enemy.spawnObjects.Count == 1 &&
                 enemy.spawnObjects[0].Prefab.GetComponent<EnemyParent>() != null))
                 {
-                    bool wasCollected = APSave.WasMonsterSoulGathered(enemy.spawnObjects[0].Prefab.GetComponent<EnemyParent>()?.enemyName + " Soul");
+                    bool wasCollected = LocationUtils.WasMonsterSoulGathered(enemy.spawnObjects[0].Prefab.GetComponent<EnemyParent>()?.enemyName + " Soul");
                     if (!wasCollected && enemy.rarityPreset != apBoosted)
                     {
                         originalPresets[enemy.name] = enemy.rarityPreset;
@@ -81,15 +82,15 @@ namespace RepoAP.Locations
                 _ => ""
             };
             if (willReplaceValuable && valuableGroup != "" && _valuable.PrefabName.Contains("Pelly") ? 
-                APSave.WasPellyGathered(_valuable.PrefabName, RunManager.instance.levelCurrent.name) : 
-                APSave.WasValuableGathered(_valuable.PrefabName))
+                LocationUtils.WasPellyGathered(LocationUtils.GetPellyFullLocationNameFromSpanwedPrefabName(_valuable.PrefabName)) : 
+                LocationUtils.WasValuableGathered(_valuable.PrefabName))
             {
                 string nameBefore = realValuable.PrefabName;
                 // we can do this programmatically if we don't publicize
                 List<PrefabRef> unfoundValuables = [.. ((List<PrefabRef>)AccessTools.Field(typeof(ValuableDirector), valuableGroup).GetValue(__instance)) 
                     .Where(prefab => prefab != realValuable && !(prefab.PrefabName.Contains("Pelly") ? 
-                        APSave.WasPellyGathered(prefab.PrefabName, RunManager.instance.levelCurrent.name) : 
-                        APSave.WasValuableGathered(prefab.PrefabName)))];
+                        LocationUtils.WasPellyGathered(LocationUtils.GetPellyFullLocationNameFromSpanwedPrefabName(prefab.PrefabName)) : 
+                        LocationUtils.WasValuableGathered(prefab.PrefabName)))];
                 if (unfoundValuables.Count == 0)
                 {
                     Plugin.Logger.LogInfo($"No undiscovered valuables available to replace {nameBefore} in group {valuableGroup}");

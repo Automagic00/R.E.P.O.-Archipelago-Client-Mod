@@ -60,10 +60,10 @@ namespace RepoAP
                         Plugin.Logger.LogInfo("AP ITEM PURCHASED " + shopping.name);
                         //Send Check Here
 
-                        long id = LocationData.ShopItemToID(shopping.name);
+                        long id = LocationUtils.ShopItemToID(shopping.name);
                         if (id != 0)
                         {
-                            Plugin.connection.ActivateCheck(id);
+                            LocationUtils.ActivateCheck(id);
                         }
                         //StatsManager.instance.ItemPurchase(itemAttributes.item.itemAssetName);
                     }

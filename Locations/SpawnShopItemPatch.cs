@@ -27,7 +27,7 @@ namespace RepoAP
 				return;
             }
 			Plugin.LastShopItemChecked = 0;
-			APSave.UpdateAvailableItems();
+			APSave.UpdateAvailableShopItems();
         }
     }
 
@@ -172,7 +172,7 @@ namespace RepoAP
         static void RefreshAvailableAPShopItems()	
         {
             Plugin.Logger.LogInfo("Refreshing Available AP Shop Items");
-            APSave.UpdateAvailableItems();
+            APSave.UpdateAvailableShopItems();
         }
     }
 
@@ -185,7 +185,7 @@ namespace RepoAP
         static void RefreshAvailableAPShopItems()
         {
             Plugin.Logger.LogInfo("Refreshing Available AP Shop Items");
-            APSave.UpdateAvailableItems();
+            APSave.UpdateAvailableShopItems();
             apShopItemsAvailable = Plugin.ShopItemsAvailable.Count;
         }
 
@@ -235,7 +235,7 @@ namespace RepoAP
                     
                     name = new string(name.Where(x => char.IsDigit(x)).ToArray());
 
-                    SerializableItemInfo itemInfo = APSave.GetScoutedShopItem(LocationData.AddBaseId(Int64.Parse(name)));
+                    SerializableItemInfo itemInfo = APSave.GetScoutedShopItem(LocationUtils.AddBaseId(Int64.Parse(name)));
                     string colorString;
                     if (itemInfo.Flags.HasFlag(ItemFlags.Advancement))
                         colorString = prog_color;

@@ -24,7 +24,7 @@ namespace RepoAP
 			
 			repoPage.AddElement(parent => MenuAPI.CreateREPOLabel("<size=12>Only host player must be connected to AP Server.", parent, new Vector2(380f, 275f)));
 			
-			repoPage.AddElement(parent => MenuAPI.CreateREPOLabel(Plugin.connection.connected ? "<size=12><color=#00ad2e>Connected" : "<size=12><color=#7a000e>Not Connected", parent, new Vector2(400f, 225f)));
+			repoPage.AddElement(parent => MenuAPI.CreateREPOLabel(ArchipelagoConnection.connected ? "<size=12><color=#00ad2e>Connected" : "<size=12><color=#7a000e>Not Connected", parent, new Vector2(400f, 225f)));
 			
 			repoPage.AddElement(parent => MenuAPI.CreateREPOInputField("Address", (string input) =>
 			{
@@ -83,7 +83,7 @@ namespace RepoAP
             REPOPopupPage saveManagerPage = MenuAPI.CreateREPOPopupPage("Save Manager", shouldCachePage: false, presetSide: REPOPopupPage.PresetSide.Right, pageDimmerVisibility: true);
 			saveManagerPage.AddElement(parent => MenuAPI.CreateREPOButton("Delete Current AP Save", () =>
             {
-				if (!Plugin.connection.connected) MenuManager.instance.PagePopUp("Not Connected", UnityEngine.Color.red, "Not connected to AP server. Please connect before erasing data.", "OK", true);
+				if (!ArchipelagoConnection.connected) MenuManager.instance.PagePopUp("Not Connected", UnityEngine.Color.red, "Not connected to AP server. Please connect before erasing data.", "OK", true);
 				else DeleteSavesPopup();
             }, parent, new Vector2(378f, 240f)));
 
@@ -108,7 +108,7 @@ namespace RepoAP
             shouldCachePage: false, pageDimmerVisibility: true);
 
             warningPage.AddElement(parent => MenuAPI.CreateREPOLabel($"<size=12>Are you SURE you want to delete local data for {(deleteAll ? "ALL multiworlds" : "the current multiworld slot")}? " +
-                $"{(Plugin.connection.connected ? "Proceeding will disconnect you from the multiworld. " : "")}This action is irreversable." +
+                $"{(ArchipelagoConnection.connected ? "Proceeding will disconnect you from the multiworld. " : "")}This action is irreversable." +
 				$"{(deleteAll ? " Do not continue unless you have been told to or know what you are doing!" : "")}", parent, new Vector2(380f, 275f)));
 
             warningPage.AddElement(parent => MenuAPI.CreateREPOButton("Absolutely", () =>

@@ -220,20 +220,11 @@ namespace RepoAP.APLinks
 
         public override bool Equals(object obj)
         {
-            if (obj == null)
-            {
-                return false;
-            }
-
-            if (this == obj)
-            {
+            if (ReferenceEquals(this, obj))
                 return true;
-            }
 
-            if (obj.GetType() != GetType())
-            {
+            if (obj == null || obj.GetType() != GetType())
                 return false;
-            }
 
             return Equals((DamageLink)obj);
         }
