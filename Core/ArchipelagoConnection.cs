@@ -349,10 +349,8 @@ namespace RepoAP
                 Plugin.Logger.LogInfo("ItemHandler " + networkItem.ItemId);
                 APSave.AddItemReceived(networkItem.ItemId);
 
-                List<Level> nonGameLevels = new List<Level> { RunManager.instance.levelMainMenu, RunManager.instance.levelLobby, RunManager.instance.levelLobbyMenu };
-
                 //Make sure player isn't in a non-game Level
-                if (!nonGameLevels.Contains( RunManager.instance.levelCurrent))
+                if (!SemiFunc.MenuLevel())
                 {
                     ItemData.AddItemToInventory(networkItem.ItemId,false);
 
