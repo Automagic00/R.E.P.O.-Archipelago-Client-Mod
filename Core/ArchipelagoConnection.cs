@@ -174,7 +174,7 @@ namespace RepoAP
 
                 }
 
-                APConnectMenuBuilder.ClosePage();
+                APConnectMenuBuilder.RefreshPage();
                 MainMenuOpenStartPatch.UpdateConnectionDot();
 
                 // Any checks that were gotten while disconnected would have been saved to the APSaveData file.
