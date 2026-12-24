@@ -346,7 +346,6 @@ namespace RepoAP
                     continue;
                 }
 
-                Plugin.Logger.LogInfo("ItemHandler " + networkItem.ItemId);
                 APSave.AddItemReceived(networkItem.ItemId);
 
                 //Make sure player isn't in a non-game Level
