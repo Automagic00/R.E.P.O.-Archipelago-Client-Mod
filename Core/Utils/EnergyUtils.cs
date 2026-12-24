@@ -107,7 +107,7 @@ namespace RepoAP.APLinks {
 			}
 
 			catch (Exception ex) {
-				Debug.LogException(ex);
+				Plugin.Logger.LogError(ex);
 			}
 		}
 

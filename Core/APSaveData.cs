@@ -101,8 +101,8 @@ namespace RepoAP
             }
             /*var test1 = Plugin.connection.slotData["pellys_required"];
             var test2 = Plugin.connection.slotData["level_quota"];
-            Debug.Log(test1.GetType());
-            Debug.Log(test2.GetType());*/
+            Plugin.Logger.LogDebug(test1.GetType());
+            Plugin.Logger.LogDebug(test2.GetType());*/
 
             saveData.levelQuota = (long)Plugin.connection.slotData["level_quota"];
             saveData.pellysRequired = (long)Plugin.connection.slotData["pellys_required"];
@@ -157,7 +157,7 @@ namespace RepoAP
 
             //Save
             ES3.Save<APSaveData>(saveKey, saveData, es3Settings);
-            //Debug.Log("Saved " + itemId);
+            //Plugin.Logger.LogDebug("Saved " + itemId);
         }
         
         public static int GetItemReceivedIndex()
@@ -185,7 +185,7 @@ namespace RepoAP
             }
             //Save
             ES3.Save<APSaveData>(saveKey, saveData, es3Settings);
-            //Debug.Log("Saved " + itemId);
+            //Plugin.Logger.LogDebug("Saved " + itemId);
         }
 
         public static List<int> GetSpawnedAPShopItems()
@@ -218,7 +218,7 @@ namespace RepoAP
 
             for (int i = 1; i <= (APSave.saveData.shopStockSlotData * (APSave.saveData.shopStockReceived + 1)); i++)
             {
-                //Debug.Log($"Stocking item {i}");
+                //Plugin.Logger.LogDebug($"Stocking item {i}");
                 if (!Plugin.ShopItemsBought.Contains(i) && !shopItemsAlreadySpawned.Contains(i) && Plugin.connection.session.Locations.AllMissingLocations.Contains(ItemData.AddBaseId(i)))
                 {
                     Plugin.ShopItemsAvailable.Add(i);
@@ -323,7 +323,7 @@ namespace RepoAP
             }
             catch (Exception e)
             {
-                Debug.LogError(e);
+                Plugin.Logger.LogError(e);
             }
 
             Plugin.Logger.LogInfo("All locations Scouted!");

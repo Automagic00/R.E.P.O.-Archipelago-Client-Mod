@@ -145,13 +145,13 @@ namespace RepoAP
                     foreach (string Error in loginFailure.Errors)
                     {
                         connectFailureMessage += $"{Error}\n";
-                        //Debug.Log(Error);
+                        //Plugin.Logger.LogError(Error);
                     }
                     connectFailureMessage += "\n";
                     foreach (ConnectionRefusedError Error in loginFailure.ErrorCodes)
                     {
                         connectFailureMessage += $"{Error.ToString()}\n";
-                        //Debug.Log(Error.ToString());
+                        //Plugin.Logger.LogError(Error.ToString());
                     }
                     Plugin.Logger.LogWarning(connectFailureMessage);
                     TryDisconnect();
@@ -184,7 +184,7 @@ namespace RepoAP
             catch (Exception e) 
             {
                 result = new LoginFailure(e.GetBaseException().Message);
-                Debug.Log(e.GetBaseException().Message);
+                Plugin.Logger.LogError(e);
                 TryDisconnect();
                 APConnectMenuBuilder.RefreshPage();
             }
@@ -249,9 +249,9 @@ namespace RepoAP
 
                 Plugin.Logger.LogInfo("Disconnected from Archipelago");
             }
-            catch
+            catch (Exception ex)
             {
-                Plugin.Logger.LogError("Encountered an error disconnecting from Archipelago: {ex}");
+                Plugin.Logger.LogError($"Encountered an error disconnecting from Archipelago:\n{ex}");
             }
         }
 
@@ -323,7 +323,7 @@ namespace RepoAP
 
         private IEnumerator<bool> IncomingItemHandler()
         {
-            Debug.Log("InItemHandler");
+            Plugin.Logger.LogDebug("InItemHandler");
             while (connected)
             {
 
@@ -349,10 +349,8 @@ namespace RepoAP
                 Plugin.Logger.LogInfo("ItemHandler " + networkItem.ItemId);
                 APSave.AddItemReceived(networkItem.ItemId);
 
-                List<Level> nonGameLevels = new List<Level> { RunManager.instance.levelMainMenu, RunManager.instance.levelLobby, RunManager.instance.levelLobbyMenu };
-
                 //Make sure player isn't in a non-game Level
-                if (!nonGameLevels.Contains( RunManager.instance.levelCurrent))
+                if (!SemiFunc.MenuLevel())
                 {
                     ItemData.AddItemToInventory(networkItem.ItemId,false);
 

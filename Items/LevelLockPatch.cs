@@ -112,7 +112,7 @@ namespace RepoAP
                 //Swiftbroom Academy : Level - Wizard
                 //McJannek Station : Level - Arctic
                 //Museum of Human Art : Level - Museum
-                //Debug.Log($"{level.NarrativeName} : {level.name}");
+                //Plugin.Logger.LogDebug($"{level.NarrativeName} : {level.name}");
             }// we really need a fallback in case the level isn't found, otherwise we might end up with a null reference exception and a softlock
             __instance.levelCurrent = levelChoice;
             Plugin.Logger.LogDebug("Returning " + __instance.levelCurrent.name);
