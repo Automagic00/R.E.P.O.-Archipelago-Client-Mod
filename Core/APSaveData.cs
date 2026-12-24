@@ -84,7 +84,7 @@ namespace RepoAP
 
         static string BuildFileName()
         {
-            if (Plugin.connection.session == null)
+            if (!ArchipelagoConnection.Connected)
             {
                 return null;
             }
@@ -95,7 +95,7 @@ namespace RepoAP
 
         static void SaveSlotDataToFile()
         {
-            if (Plugin.connection.session == null)
+            if (!ArchipelagoConnection.Connected)
             {
                 Plugin.Logger.LogWarning("Not connected. Cannot save slot data.");
                 return;
@@ -117,7 +117,7 @@ namespace RepoAP
 
         public static List<int> GetShopLocationsChecked()
         {
-            if (Plugin.connection.session == null)
+            if (!ArchipelagoConnection.Connected)
             {
                 return null;
             }
@@ -137,7 +137,7 @@ namespace RepoAP
 
         public static void AddItemReceived(long itemId)
         {
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
+            if (!ArchipelagoConnection.Connected || !SemiFunc.IsMasterClientOrSingleplayer())
             {
                 return;
             }
@@ -163,7 +163,7 @@ namespace RepoAP
         
         public static int GetItemReceivedIndex()
         {
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
+            if (!ArchipelagoConnection.Connected || !SemiFunc.IsMasterClientOrSingleplayer())
             {
                 return 0;
             }
@@ -172,7 +172,7 @@ namespace RepoAP
 
         public static void AddStockReceived()
         {
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
+            if (!ArchipelagoConnection.Connected || !SemiFunc.IsMasterClientOrSingleplayer())
             {
                 return;
             }
@@ -209,7 +209,7 @@ namespace RepoAP
 
         public static void UpdateAvailableShopItems()
         {
-            if (Plugin.connection.session == null)
+            if (!ArchipelagoConnection.Connected)
             {
                 return;
             }
@@ -229,7 +229,7 @@ namespace RepoAP
 
         public static Dictionary<long, int> GetItemsReceived()
         {
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
+            if (!ArchipelagoConnection.Connected || !SemiFunc.IsMasterClientOrSingleplayer())
             {
                 return null;
             }
@@ -238,7 +238,7 @@ namespace RepoAP
 
         public static bool IsItemReceived(long id, int count=1)
         {
-            if (!ArchipelagoConnection.connected || !SemiFunc.IsMasterClientOrSingleplayer())
+            if (!ArchipelagoConnection.Connected || !SemiFunc.IsMasterClientOrSingleplayer())
             {
                 return false;
             }
@@ -253,7 +253,7 @@ namespace RepoAP
 
         public static void AddLevelReceived(string levelName)
         {
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
+            if (!ArchipelagoConnection.Connected || !SemiFunc.IsMasterClientOrSingleplayer())
             {
                 return;
             }
@@ -271,7 +271,7 @@ namespace RepoAP
 
         public static Dictionary<string,bool> GetLevelsReceived()
         {
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
+            if (!ArchipelagoConnection.Connected || !SemiFunc.IsMasterClientOrSingleplayer())
             {
                 return null;
             }
@@ -280,7 +280,7 @@ namespace RepoAP
 
         public static async Task ScoutLocations()
         {
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
+            if (!ArchipelagoConnection.Connected || !SemiFunc.IsMasterClientOrSingleplayer())
             {
                 return;
             }
@@ -333,7 +333,7 @@ namespace RepoAP
 
         public static SerializableItemInfo GetScoutedLocation(long id)
         {
-            if ((Plugin.connection.session != null || !SemiFunc.IsMasterClientOrSingleplayer()) && APSave.saveData.locationsScouted.ContainsKey(id))
+            if ((ArchipelagoConnection.Connected || !SemiFunc.IsMasterClientOrSingleplayer()) && APSave.saveData.locationsScouted.ContainsKey(id))
             {
                 return saveData.locationsScouted[id];
             }

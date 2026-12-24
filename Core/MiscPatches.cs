@@ -26,7 +26,7 @@ namespace RepoAP.Core
         [HarmonyPostfix]
         public static void DisconnectWhenNotHost()
         {
-            if (SemiFunc.IsMainMenu() && ArchipelagoConnection.connected) 
+            if (SemiFunc.IsMainMenu() && ArchipelagoConnection.Connected) 
             { 
                 Plugin.connection.TryDisconnect();
                 Plugin.Logger.LogDebug("Client is joining another lobby while connected to a multiworld. Disconnecting...");

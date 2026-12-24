@@ -15,7 +15,7 @@ namespace RepoAP
 
 		public static void UpdateConnectionDot()
 		{
-			if (!ArchipelagoConnection.connected)
+			if (!ArchipelagoConnection.Connected)
 				connectionDot = MenuAPI.CreateREPOLabel("<Size=12><color=" + redColor + ">●", parentTransform, new Vector2(250f, 32f));
 			else
 				connectionDot = MenuAPI.CreateREPOLabel("<Size=12><color=" + greenColor + ">●", parentTransform, new Vector2(250f, 32f));

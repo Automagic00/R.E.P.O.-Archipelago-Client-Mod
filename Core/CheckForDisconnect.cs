@@ -19,7 +19,7 @@ namespace RepoAP
             if (!SemiFunc.IsMasterClientOrSingleplayer())
                 return;
             //If player is in a gameplay level and not connected
-            if (!RunManager.instance.levelCurrent.name.Contains("Menu") && !RunManager.instance.levelCurrent.name.Contains("Splash") && !ArchipelagoConnection.connected)
+            if (!RunManager.instance.levelCurrent.name.Contains("Menu") && !RunManager.instance.levelCurrent.name.Contains("Splash") && !ArchipelagoConnection.Connected)
             {
                 if (Plugin.reconnectTask == null)
                 {

@@ -38,7 +38,7 @@ namespace RepoAP.Locations
                 }
             }
 
-            if (ArchipelagoConnection.connected && (float)soulsCollected / LocationNames.all_monster_souls.Count > 0.5f)
+            if (ArchipelagoConnection.Connected && (float)soulsCollected / LocationNames.all_monster_souls.Count > 0.5f)
             {
                 foreach (EnemySetup enemy in _enemiesList.Where(enemy => enemy.spawnObjects.Count == 1 &&
                 enemy.spawnObjects[0].Prefab.GetComponent<EnemyParent>() != null))

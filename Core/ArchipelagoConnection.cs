@@ -57,15 +57,12 @@ namespace RepoAP
 
         }
 
-        public static bool connected
-        {
-            get { return Plugin.GetConnection().session != null ? Plugin.GetConnection().session.Socket.Connected : false; }
-        }
+        public static bool Connected => Plugin.GetConnection().session != null && Plugin.GetConnection().session.Socket.Connected;
 
         public async Task TryConnect(string address, int port, string pass, string player)
         {
             Plugin.Logger.LogDebug("Running TryConnect");
-            if (connected)
+            if (Connected)
             {
                 Plugin.Logger.LogDebug("Already connected. Disconnecting first");
             }
@@ -184,7 +181,7 @@ namespace RepoAP
             catch (Exception e) 
             {
                 result = new LoginFailure(e.GetBaseException().Message);
-                Plugin.Logger.LogError(e);
+                Plugin.Logger.LogWarning(e);
                 TryDisconnect();
                 APConnectMenuBuilder.RefreshPage();
             }
@@ -224,7 +221,7 @@ namespace RepoAP
         {
             try
             {
-                if (connected)
+                if (Connected)
                 {
                     session.Socket.DisconnectAsync();
                 }
@@ -278,7 +275,7 @@ namespace RepoAP
 
         private IEnumerator<bool> CheckItemsReceived()
         {
-            while (connected)
+            while (Connected)
             {
                 if (session.Items.AllItemsReceived.Count > ItemIndex)
                 {
@@ -324,7 +321,7 @@ namespace RepoAP
         private IEnumerator<bool> IncomingItemHandler()
         {
             Plugin.Logger.LogDebug("InItemHandler");
-            while (connected)
+            while (Connected)
             {
 
                 if (!incomingItems.TryPeek(out var pendingItem))
@@ -377,7 +374,7 @@ namespace RepoAP
 
         public void Release()
         {
-            if (connected && sentCompletion && !sentRelease)
+            if (Connected && sentCompletion && !sentRelease)
             {
                 session.Socket.SendPacket(new SayPacket() { Text = "!release" });
                 sentRelease = true;
@@ -387,7 +384,7 @@ namespace RepoAP
 
         public void Collect()
         {
-            if (connected && sentCompletion && !sentCollect)
+            if (Connected && sentCompletion && !sentCollect)
             {
                 session.Socket.SendPacket(new SayPacket() { Text = "!collect" });
                 sentCollect = true;
@@ -404,7 +401,7 @@ namespace RepoAP
          */
         public async Task SyncCompletionProgress(long levels_completed) 
         {
-            if (connected)
+            if (Connected)
             {
                 Plugin.Logger.LogInfo("Syncing completion progress to Archipelago data storage...");
 
@@ -445,7 +442,7 @@ namespace RepoAP
 
         internal void TickUpdate(RunManager __instance)
         {
-            if (!connected) return;
+            if (!Connected) return;
             TickInLevel.Invoke();
         }
     }

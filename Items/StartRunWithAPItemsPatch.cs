@@ -13,7 +13,7 @@ namespace RepoAP.Items
     {
         internal static void GrantAPItems()
         {
-            if (Plugin.connection.session == null)
+            if (!ArchipelagoConnection.Connected)
             {
                 return;
             }

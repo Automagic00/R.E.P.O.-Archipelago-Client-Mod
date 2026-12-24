@@ -117,7 +117,7 @@ namespace RepoAP
         public static void ProcessItems()
         {
             //Plugin.Logger.LogDebug("Update");
-            if (!ArchipelagoConnection.connected) 
+            if (!ArchipelagoConnection.Connected) 
                 return;
                 
             connection.checkItemsReceived?.MoveNext();

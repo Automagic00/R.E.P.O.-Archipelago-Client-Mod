@@ -30,7 +30,7 @@ namespace RepoAP.APLinks {
         internal static void TeardownEnergyLink() 
         {
 			// There's currently no way to call this function outside of debuging
-			if(Plugin.GetConnection().session == null)
+			if(!ArchipelagoConnection.Connected)
 				return;
 
 			Plugin.GetConnection().session.DataStorage[EnergyLinkUtils.GlobalBankDataStorageKey].OnValueChanged -= OnGlobalBankEnergyUpdatedExternallyCallback;
@@ -39,7 +39,7 @@ namespace RepoAP.APLinks {
 
         internal static bool EnergyLinkEnabled()
         {
-			return (bool)Plugin.connection.slotData["energy_link"];
+			return ArchipelagoConnection.Connected && (bool)Plugin.connection.slotData["energy_link"];
         }
 
 		public static void OnGlobalBankEnergyUpdatedExternallyCallback(JToken originalValue, JToken newValue, Dictionary<string, JToken> additionalArguments)

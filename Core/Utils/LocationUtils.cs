@@ -50,7 +50,7 @@ namespace RepoAP {
 
         public static void AddLocationChecked(long locationID)
         {
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
+            if (!ArchipelagoConnection.Connected || !SemiFunc.IsMasterClientOrSingleplayer())
             {
                 return;
             }
@@ -96,7 +96,7 @@ namespace RepoAP {
             {
                 LocationUtils.AddLocationChecked(locationID);
 
-                if (ArchipelagoConnection.connected /*&& false*/) // Debug flag for testing
+                if (ArchipelagoConnection.Connected /*&& false*/) // Debug flag for testing
                 {   try
                     {
                         Plugin.GetConnection().session.Locations.CompleteLocationChecksAsync(locationID); // throws error if socket is disconnected
@@ -188,7 +188,7 @@ namespace RepoAP {
         {
             // Populate our cached completed locations from the server's master list
 
-            if (!ArchipelagoConnection.connected)
+            if (!ArchipelagoConnection.Connected)
                 return;
 
             var locationsChecked = Plugin.connection.session.Locations.AllLocationsChecked;
@@ -282,7 +282,7 @@ namespace RepoAP {
 
         public static void AddPellyGathered(string name)
         {
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
+            if (!ArchipelagoConnection.Connected || !SemiFunc.IsMasterClientOrSingleplayer())
             {
                 return;
             }
@@ -320,7 +320,7 @@ namespace RepoAP {
         public static void AddValuableGathered(string name)
         {
             name = LocationUtils.GetBaseName(name);
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
+            if (!ArchipelagoConnection.Connected || !SemiFunc.IsMasterClientOrSingleplayer())
             {
                 return;
             }
@@ -352,7 +352,7 @@ namespace RepoAP {
         public static void AddMonsterSoulGathered(string name)
         {
             name = LocationUtils.GetBaseName(name);
-            if (Plugin.connection.session == null || !SemiFunc.IsMasterClientOrSingleplayer())
+            if (!ArchipelagoConnection.Connected || !SemiFunc.IsMasterClientOrSingleplayer())
             {
                 return;
             }

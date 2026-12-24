@@ -27,7 +27,7 @@ namespace RepoAP
 			
 			repoPage.AddElement(parent => MenuAPI.CreateREPOLabel("<size=12>Only host player must be connected to AP Server.", parent, new Vector2(380f, 275f)));
 			
-			repoPage.AddElement(parent => MenuAPI.CreateREPOLabel(ArchipelagoConnection.connected ? "<size=12><color=#00ad2e>Connected" : "<size=12><color=#7a000e>Not Connected", parent, new Vector2(400f, 225f)));
+			repoPage.AddElement(parent => MenuAPI.CreateREPOLabel(ArchipelagoConnection.Connected ? "<size=12><color=#00ad2e>Connected" : "<size=12><color=#7a000e>Not Connected", parent, new Vector2(400f, 225f)));
 			
 			repoPage.AddElement(parent => MenuAPI.CreateREPOInputField("Address", (string input) =>
 			{

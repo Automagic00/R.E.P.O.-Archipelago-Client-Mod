@@ -146,7 +146,7 @@ namespace RepoAP {
             var tryConnectCommand = new DebugCommandHandler.ChatCommand("tryconnect", "Attempts to connect to a multiworld server using the default arguments from the plugin config.", 
                 TryConnect, Suggest, () => { return true; });
             var logCompletionStatusCommand = new DebugCommandHandler.ChatCommand("logcompletionstatus", "Prints a detailed report on the multiworld slot completion status in the output log.", 
-                LogCompletionData, Suggest, delegate { return ArchipelagoConnection.connected; });
+                LogCompletionData, Suggest, delegate { return ArchipelagoConnection.Connected; });
             var logCurrentLevelCommand = new DebugCommandHandler.ChatCommand("logcurrentlevelname", "Prints the name of the current level in the output log.", (isDebugConsole, args) =>
             {
                 Plugin.Logger.LogInfo($"Current Level: {RunManager.instance.levelCurrent.name}");
@@ -160,7 +160,7 @@ namespace RepoAP {
             var logValuableWeightsCommand = new DebugCommandHandler.ChatCommand("logvaluableweights", "Prints the size categories of the current level's valuables in the output log.", 
                 LogValuableWeightInfo, Suggest, SemiFunc.RunIsLevel);
             var logReceivedItemsCommand = new DebugCommandHandler.ChatCommand("logreceiveditems", "Prints the names of all items received from the multiworld in the output log.",
-                LogAPItemsReceived, Suggest, delegate { return ArchipelagoConnection.connected; });
+                LogAPItemsReceived, Suggest, delegate { return ArchipelagoConnection.Connected; });
             //var logEnemiesCommand = new DebugCommandHandler.ChatCommand("logenemies", "Prints the names and mass of all enemies in the output log.", LogEnemyMass, Suggest, SemiFunc.RunIsLevel);
 
             REPOLib.Modules.Commands.RegisterCommand(logStoreItemsCommand);
@@ -189,7 +189,7 @@ namespace RepoAP {
         }
         private static void LogCompletionData(bool isDebugConsole, string[] args)
         {
-            if (!ArchipelagoConnection.connected)
+            if (!ArchipelagoConnection.Connected)
             {
                 DebugCommandHandler.instance?.CommandFailedEffect();
                 return;
@@ -326,7 +326,7 @@ namespace RepoAP {
 
         private static void LogAPItemsReceived(bool isDebugConsole, string[] args)
         {
-            if (!ArchipelagoConnection.connected)
+            if (!ArchipelagoConnection.Connected)
             {
                 DebugCommandHandler.instance?.CommandFailedEffect();
                 return;

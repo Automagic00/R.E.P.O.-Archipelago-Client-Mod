@@ -13,7 +13,7 @@ namespace RepoAP.APLinks
 
         internal static bool DamageLinkEnabled()
         {
-            return (Plugin.BoundConfig.OverrideMWDamagelink.Value && Plugin.BoundConfig.Damagelink.Value) || (!Plugin.BoundConfig.OverrideMWDamagelink.Value && (bool)Plugin.connection?.slotData["damage_link"]);
+            return ArchipelagoConnection.Connected && (Plugin.BoundConfig.OverrideMWDamagelink.Value && Plugin.BoundConfig.Damagelink.Value) || (!Plugin.BoundConfig.OverrideMWDamagelink.Value && (bool)Plugin.connection?.slotData["damage_link"]);
         }
 
         public static void InitDamageLink(ArchipelagoSession session)
@@ -85,7 +85,7 @@ namespace RepoAP.APLinks
 
         public static void SendDamageLinkDamage(int damage)
         {
-            if (!SemiFunc.IsMasterClientOrSingleplayer() || Plugin.connection?.session == null || 
+            if (!SemiFunc.IsMasterClientOrSingleplayer() || !ArchipelagoConnection.Connected || 
                 (!SemiFunc.RunIsLevel() && !SemiFunc.RunIsShop()) || SemiFunc.IsLevelArena(RunManager.instance.levelPrevious)) return;
             if (!DamageLinkEnabled() || damage <= 0) return;
             if (damageLinkService.IsDamaging())

@@ -39,7 +39,7 @@ namespace RepoAP
             {
                 string label = "";
 
-                if (Plugin.connection.session != null || !SemiFunc.IsMasterClientOrSingleplayer())
+                if (ArchipelagoConnection.Connected || !SemiFunc.IsMasterClientOrSingleplayer())
                 {
                     
                     long id = -1;

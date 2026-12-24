@@ -32,7 +32,7 @@ namespace RepoAP
 
         public static void SendDeathLink()
         {
-            if (ArchipelagoConnection.connected && SemiFunc.IsMasterClientOrSingleplayer() && DeathLinkEnabled() && deathLinkService != null)
+            if (ArchipelagoConnection.Connected && SemiFunc.IsMasterClientOrSingleplayer() && DeathLinkEnabled() && deathLinkService != null)
             {
                 deathLinkService.SendDeathLink(new DeathLink(Plugin.GetConnection().session.Players.ActivePlayer.Name, $"{Plugin.GetConnection().session.Players.ActivePlayer.Name} got scrapped by the Taxman."));
             }
@@ -52,7 +52,7 @@ namespace RepoAP
 
         internal static bool DeathLinkEnabled()
         {
-            return (Plugin.BoundConfig.OverrideMWDeathlink.Value && Plugin.BoundConfig.Deathlink.Value) || (!Plugin.BoundConfig.OverrideMWDeathlink.Value && (bool)Plugin.connection.slotData["death_link"]);
+            return ArchipelagoConnection.Connected && (Plugin.BoundConfig.OverrideMWDeathlink.Value && Plugin.BoundConfig.Deathlink.Value) || (!Plugin.BoundConfig.OverrideMWDeathlink.Value && (bool)Plugin.connection.slotData["death_link"]);
         }
     }
 }
