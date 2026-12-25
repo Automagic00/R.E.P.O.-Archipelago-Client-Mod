@@ -2,7 +2,6 @@
 using HarmonyLib;
 using RepoAP.APLinks;
 using UnityEngine;
-using Archipelago.MultiClient.Net.Enums;
 
 namespace RepoAP
 {

@@ -1,4 +1,3 @@
-using Archipelago.MultiClient.Net;
 using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.Numerics;
