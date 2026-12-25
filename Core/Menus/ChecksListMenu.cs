@@ -412,10 +412,17 @@ namespace RepoAP
             // Not collected
             else
             {
-                // In logic
+                // Map Unlocked
                 if (APSave.saveData.levelsUnlocked.ContainsKey(locationName))
                 {
-                    return "<size=12><color=" + greenColor + ">" + pellyName;
+                    // In logic
+                    if(HasEnoughStrengthForItem(pellyName) || 
+                                APSave.saveData.itemsReceived.ContainsKey(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.feather_drone])) ||
+                                APSave.saveData.itemsReceived.ContainsKey(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.zero_grav_drone])))
+                        return "<size=12><color=" + greenColor + ">" + pellyName;
+                    // Glitched logic
+                    else
+                        return "<size=12><color=" + yellowColor + ">" + pellyName;
                 }
                 // Not in logic
                 else
@@ -435,10 +442,18 @@ namespace RepoAP
             // Not collected
             else
             {
-                // In logic
+                // Map Unlocked
                 if (APSave.saveData.levelsUnlocked.ContainsKey(locationName))
                 {
-                    return "<size=12><color=" + greenColor + ">" + valuable;
+                    // In logic
+                    if(HasEnoughStrengthForItem(valuable) || 
+                    APSave.saveData.itemsReceived.ContainsKey(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.feather_drone])) ||
+                    APSave.saveData.itemsReceived.ContainsKey(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.zero_grav_drone])))
+                        return "<size=12><color=" + greenColor + ">" + valuable;
+                    
+                    // Glitched Logic
+                    else
+                        return "<size=12><color=" + yellowColor + ">" + valuable;
                 }
                 // Not in logic
                 else
@@ -479,35 +494,48 @@ namespace RepoAP
             }
             else
             {
-                bool hasOneCheckAvailable = false;
-                
+                bool hasOneCheckInLogic = false;
+                bool hasOneCheckInGlitchedLogic = false;
+
                 List<string> pellyLabels = GetPellyLabelsForMap(LocationNames.headman_manor);
                 foreach(string pellyLabel in pellyLabels)
                 {
                     if (pellyLabel.Contains(greenColor))
                     {   
-                        hasOneCheckAvailable = true;
+                        hasOneCheckInLogic = true;
                         break;
                     }
+                    else if(pellyLabel.Contains(yellowColor))
+                        hasOneCheckInGlitchedLogic = true;
                 }
 
-                if (!hasOneCheckAvailable)
+                if (!hasOneCheckInLogic)
                 {
                     List<string> valuablesGathered = LocationUtils.GetValuablesGathered();
                     foreach (string valuable in LocationNames.all_valuables_headman_manor)
                     {
-                        // Is there something more in Logic
+                        // Is there something more we can get
                         if (!valuablesGathered.Contains(valuable))
                         {
-                            hasOneCheckAvailable = true;
-                            break;
+                            hasOneCheckInGlitchedLogic = true;
+                            if(HasEnoughStrengthForItem(valuable) || 
+                                APSave.saveData.itemsReceived.ContainsKey(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.feather_drone])) ||
+                                APSave.saveData.itemsReceived.ContainsKey(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.zero_grav_drone])))
+                            {
+                                hasOneCheckInLogic = true;
+                                break;
+                            }
                         }
                     }
                 }
 
                 // At least one item is green
-                if(hasOneCheckAvailable)
+                if(hasOneCheckInLogic)
                     header = GetHeaderLabelGreen();
+
+                // No greens left, but there's more yellows 
+                else if(hasOneCheckInGlitchedLogic)
+                    header = GetHeaderLabelYellow();
 
                 // We must have all items collected
                 else
@@ -533,35 +561,48 @@ namespace RepoAP
             }
             else
             {
-                bool hasOneCheckAvailable = false;
-                
+                bool hasOneCheckInLogic = false;
+                bool hasOneCheckInGlitchedLogic = false;
+
                 List<string> pellyLabels = GetPellyLabelsForMap(LocationNames.mcjannek_station);
                 foreach(string pellyLabel in pellyLabels)
                 {
                     if (pellyLabel.Contains(greenColor))
                     {   
-                        hasOneCheckAvailable = true;
+                        hasOneCheckInLogic = true;
                         break;
                     }
+                    else if(pellyLabel.Contains(yellowColor))
+                        hasOneCheckInGlitchedLogic = true;
                 }
 
-                if (!hasOneCheckAvailable)
+                if (!hasOneCheckInLogic)
                 {
                     List<string> valuablesGathered = LocationUtils.GetValuablesGathered();
                     foreach (string valuable in LocationNames.all_valuables_mcjannek_station)
                     {
-                        // Is there something more in Logic
+                        // Is there something more we can get
                         if (!valuablesGathered.Contains(valuable))
                         {
-                            hasOneCheckAvailable = true;
-                            break;
+                            hasOneCheckInGlitchedLogic = true;
+                            if(HasEnoughStrengthForItem(valuable) || 
+                                APSave.saveData.itemsReceived.ContainsKey(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.feather_drone])) ||
+                                APSave.saveData.itemsReceived.ContainsKey(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.zero_grav_drone])))
+                            {
+                                hasOneCheckInLogic = true;
+                                break;
+                            }
                         }
                     }
-                    }
-                
+                }
+
                 // At least one item is green
-                if(hasOneCheckAvailable)
+                if(hasOneCheckInLogic)
                     header = GetHeaderLabelGreen();
+
+                // No greens left, but there's more yellows 
+                else if(hasOneCheckInGlitchedLogic)
+                    header = GetHeaderLabelYellow();
 
                 // We must have all items collected
                 else
@@ -587,35 +628,48 @@ namespace RepoAP
             }
             else
             {
-                bool hasOneCheckAvailable = false;
-                
+                bool hasOneCheckInLogic = false;
+                bool hasOneCheckInGlitchedLogic = false;
+
                 List<string> pellyLabels = GetPellyLabelsForMap(LocationNames.swiftbroom_academy);
                 foreach(string pellyLabel in pellyLabels)
                 {
                     if (pellyLabel.Contains(greenColor))
                     {   
-                        hasOneCheckAvailable = true;
+                        hasOneCheckInLogic = true;
                         break;
                     }
+                    else if(pellyLabel.Contains(yellowColor))
+                        hasOneCheckInGlitchedLogic = true;
                 }
 
-                if (!hasOneCheckAvailable)
+                if (!hasOneCheckInLogic)
                 {
                     List<string> valuablesGathered = LocationUtils.GetValuablesGathered();
                     foreach (string valuable in LocationNames.all_valuables_swiftbroom_academy)
                     {
-                        // Is there something more in Logic
+                        // Is there something more we can get
                         if (!valuablesGathered.Contains(valuable))
                         {
-                            hasOneCheckAvailable = true;
-                            break;
+                            hasOneCheckInGlitchedLogic = true;
+                            if(HasEnoughStrengthForItem(valuable) || 
+                                APSave.saveData.itemsReceived.ContainsKey(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.feather_drone])) ||
+                                APSave.saveData.itemsReceived.ContainsKey(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.zero_grav_drone])))
+                            {
+                                hasOneCheckInLogic = true;
+                                break;
+                            }
                         }
                     }
                 }
                 
                 // At least one item is green
-                if(hasOneCheckAvailable)
+                if(hasOneCheckInLogic)
                     header = GetHeaderLabelGreen();
+
+                // No greens left, but there's more yellows 
+                else if(hasOneCheckInGlitchedLogic)
+                    header = GetHeaderLabelYellow();
 
                 // We must have all items collected
                 else
@@ -641,35 +695,48 @@ namespace RepoAP
             }
             else
             {
-                bool hasOneCheckAvailable = false;
-                
+                bool hasOneCheckInLogic = false;
+                bool hasOneCheckInGlitchedLogic = false;
+
                 List<string> pellyLabels = GetPellyLabelsForMap(LocationNames.museum_of_human_art);
                 foreach(string pellyLabel in pellyLabels)
                 {
                     if (pellyLabel.Contains(greenColor))
                     {   
-                        hasOneCheckAvailable = true;
+                        hasOneCheckInLogic = true;
                         break;
                     }
+                    else if(pellyLabel.Contains(yellowColor))
+                        hasOneCheckInGlitchedLogic = true;
                 }
 
-                if (!hasOneCheckAvailable)
+                if (!hasOneCheckInLogic)
                 {
                     List<string> valuablesGathered = LocationUtils.GetValuablesGathered();
                     foreach (string valuable in LocationNames.all_valuables_museum_of_human_art)
                     {
-                        // Is there something more in Logic
+                        // Is there something more we can get
                         if (!valuablesGathered.Contains(valuable))
                         {
-                            hasOneCheckAvailable = true;
-                            break;
+                            hasOneCheckInGlitchedLogic = true;
+                            if(HasEnoughStrengthForItem(valuable) || 
+                                APSave.saveData.itemsReceived.ContainsKey(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.feather_drone])) ||
+                                APSave.saveData.itemsReceived.ContainsKey(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.zero_grav_drone])))
+                            {
+                                hasOneCheckInLogic = true;
+                                break;
+                            }
                         }
                     }
                 }
                 
                 // At least one item is green
-                if(hasOneCheckAvailable)
+                if(hasOneCheckInLogic)
                     header = GetHeaderLabelGreen();
+
+                // No greens left, but there's more yellows 
+                else if(hasOneCheckInGlitchedLogic)
+                    header = GetHeaderLabelYellow();
 
                 // We must have all items collected
                 else
@@ -695,35 +762,48 @@ namespace RepoAP
             }
             else
             {
-                bool hasOneCheckAvailable = false;
-                
+                bool hasOneCheckInLogic = false;
+                bool hasOneCheckInGlitchedLogic = false;
+
                 List<string> pellyLabels = GetPellyLabelsForMap(LocationNames.sunstone_valley_resort);
                 foreach(string pellyLabel in pellyLabels)
                 {
                     if (pellyLabel.Contains(greenColor))
                     {   
-                        hasOneCheckAvailable = true;
+                        hasOneCheckInLogic = true;
                         break;
                     }
+                    else if(pellyLabel.Contains(yellowColor))
+                        hasOneCheckInGlitchedLogic = true;
                 }
 
-                if (!hasOneCheckAvailable)
+                if (!hasOneCheckInLogic)
                 {
                     List<string> valuablesGathered = LocationUtils.GetValuablesGathered();
                     foreach (string valuable in LocationNames.all_valuables_sunstone_valley_resort)
                     {
-                        // Is there something more in Logic
+                        // Is there something more we can get
                         if (!valuablesGathered.Contains(valuable))
                         {
-                            hasOneCheckAvailable = true;
-                            break;
+                            hasOneCheckInGlitchedLogic = true;
+                            if(HasEnoughStrengthForItem(valuable) || 
+                                APSave.saveData.itemsReceived.ContainsKey(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.feather_drone])) ||
+                                APSave.saveData.itemsReceived.ContainsKey(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.zero_grav_drone])))
+                            {
+                                hasOneCheckInLogic = true;
+                                break;
+                            }
                         }
                     }
                 }
                 
                 // At least one item is green
-                if(hasOneCheckAvailable)
+                if(hasOneCheckInLogic)
                     header = GetHeaderLabelGreen();
+
+                // No greens left, but there's more yellows 
+                else if(hasOneCheckInGlitchedLogic)
+                    header = GetHeaderLabelYellow();
 
                 // We must have all items collected
                 else
@@ -818,7 +898,7 @@ namespace RepoAP
         // First number is strength required to overpower them
         // Second number is strength required to pick up when stunned 
         // -1 means they cant be picked up in that state
-        private static readonly Dictionary<string, List<int>> StrengthReqMap = new Dictionary<string, List<int>>
+        private static readonly Dictionary<string, List<int>> StrengthReqForSoulMap = new Dictionary<string, List<int>>
         {
             { LocationNames.animal_soul, new List<int> { 4, 4 } },
             { LocationNames.apex_predator_soul, new List<int> { -1, 0 } },
@@ -859,8 +939,8 @@ namespace RepoAP
                 numStrengthUnlocks = APSave.saveData.itemsReceived[ItemData.AddBaseId((ItemData.itemNameToID[ItemNames.upgrade_strength]))];
             }
 
-            int strToOverpower = StrengthReqMap[soulName][0];
-            int strToPickup = StrengthReqMap[soulName][1];
+            int strToOverpower = StrengthReqForSoulMap[soulName][0];
+            int strToPickup = StrengthReqForSoulMap[soulName][1];
             
             if(strToOverpower == -1) // Cannot overpower
             {
@@ -1046,6 +1126,259 @@ namespace RepoAP
                 return "<size=12><color=" + greenColor + ">Upgrade " + id;
             else 
                 return "<size=12><color=" + redColor + ">Upgrade " + id;
+        }
+
+        private static readonly string Light = "Light";
+        private static readonly string LightP = "Light+";
+        private static readonly string LightPP = "Light++";
+        private static readonly string Medium = "Medium";
+        private static readonly string MediumP = "Medium+";
+        private static readonly string MediumPP = "Medium++";
+        private static readonly string MediumPPP = "Medium+++";
+        private static readonly string MediumPPPP = "Medium++++";
+        private static readonly string Heavy = "Heavy";
+        private static readonly string HeavyP = "Heavy+";
+        private static readonly string HeavyPP = "Heavy++";
+        private static readonly string VeryHeavy = "VeryHeavy";
+
+        private static readonly Dictionary<string, int> ValuableWeightToStrengthMap = new Dictionary<string, int>
+        {
+            {Light, 0},
+            {LightP, 0},
+            {LightPP, 0},
+            {Medium, 0},
+            {MediumP, 1},
+            {MediumPP, 1},
+            {MediumPPP, 2},
+            {MediumPPPP, 2},
+            {Heavy, 2},
+            {HeavyP, 3},
+            {HeavyPP, 3},
+            {VeryHeavy, 4}
+        };
+
+        private static readonly Dictionary<string, int> StrengthReqForItemMap = new Dictionary<string, int>
+        {
+            // Pellys
+            { LocationNames.standard_pelly, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.glass_pelly, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.gold_pelly, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyP] },
+
+            // Headman Manor
+            { LocationNames.goblet, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.uranium_mug, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.emerald_bracelet, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.ocarina, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.pocket_watch, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.music_box, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.instrument, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumP] },
+            { LocationNames.doll, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.uranium_plate, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.globe, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.frog, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.toy_monkey, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.money, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.small_vase, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.radio, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.gramophone, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumP] },
+            { LocationNames.ship_in_a_bottle, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.kettle, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightP] },
+            { LocationNames.old_camera, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.magnifying_glass, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightPP] },
+            { LocationNames.map, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightPP] },
+            { LocationNames.vase, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.bottle, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.clown_doll, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPP] },
+            { LocationNames.trophy, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.television, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Heavy] },
+            { LocationNames.diamond_display, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.scream_doll, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumP] },
+            { LocationNames.telescope, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPP] },
+            { LocationNames.chunky_vase, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyPP] },
+            { LocationNames.big_vase, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Heavy] },
+            { LocationNames.piano, ValuableWeightToStrengthMap[ChecksListMenuBuilder.VeryHeavy] },
+            { LocationNames.animal_crate, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Heavy] },
+            { LocationNames.harp, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Heavy] },
+            { LocationNames.painting, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Heavy] },
+            { LocationNames.grandfather_clock, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Heavy] },
+            { LocationNames.dinosaur, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Heavy] },
+            { LocationNames.golden_statue, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyP] },
+            { LocationNames.coffin, ValuableWeightToStrengthMap[ChecksListMenuBuilder.VeryHeavy] },
+
+            // McJannek Station
+            { LocationNames.keycard, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightPP] },
+            { LocationNames.uranium_petri_dish, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.eraser, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightPP] },
+            { LocationNames.pills, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.stapler, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.usb_stick, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.coffee_cup, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightP] },
+            { LocationNames.smartwatch, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightPP] },
+            { LocationNames.phone, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.bonsai, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.hdd, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPP] },
+            { LocationNames.calculator, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.vhs, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightPP] },
+            { LocationNames.camera, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.laptop, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.sample, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.sample_pack, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPP] },
+            { LocationNames.fan, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.computer, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPP] },
+            { LocationNames.printer_3d, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.propane_tank, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.scale, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPP] },
+            { LocationNames.flashlight, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumP] },
+            { LocationNames.fire_extinguisher, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumP] },
+            { LocationNames.icepick, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPP] },
+            { LocationNames.barrel, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Heavy] },
+            { LocationNames.sample_cooler, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.big_sample, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.creature_leg, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyP] },
+            { LocationNames.guitar, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.ice_saw, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.flamethrower, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Heavy] },
+            { LocationNames.ice_block, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyP] },
+            { LocationNames.snow_bike, ValuableWeightToStrengthMap[HeavyP] },
+            { LocationNames.centrifuge, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyPP] },
+            { LocationNames.sample_cooler_wide, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyPP] },
+            { LocationNames.science_station, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyP] },
+            { LocationNames.heavy_water, ValuableWeightToStrengthMap[ChecksListMenuBuilder.VeryHeavy] },
+            { LocationNames.jackhammer, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.server_rack, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyP] },
+            { LocationNames.cryo_pod, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyP] },
+
+            // Swiftbroom Academy
+            { LocationNames.eye_ball, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightP] },
+            { LocationNames.diamond, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.bird_skull, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightP] },
+            { LocationNames.bug, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.glowing_jar, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.small_gem, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.small_potion, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.chomp_book, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.love_potion, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.red_mushroom, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightP] },
+            { LocationNames.pendant, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightP] },
+            { LocationNames.fortune_card, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightP] },
+            { LocationNames.levitation_potion, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightP] },
+            { LocationNames.gem_box, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.crown, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.power_crystal, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.time_glass, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.goblin_head, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.tentacle, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.star_wand, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.poison_chalice, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPP] },
+            { LocationNames.crystal, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.crystal_ball, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.eye_of_orpigox, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPPP] },
+            { LocationNames.cube_of_knowledge, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyPP] },
+            { LocationNames.master_potion, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.unicorn_horn, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumP] },
+            { LocationNames.forever_candle, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Heavy] },
+            { LocationNames.cauldron_box, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Heavy] },
+            { LocationNames.spider_potion, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.griffin_statue, ValuableWeightToStrengthMap[ChecksListMenuBuilder.VeryHeavy] },
+            { LocationNames.dragon_skull, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyPP] },
+            { LocationNames.alchemy_staion, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Heavy] },
+            { LocationNames.goblin_arm, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyP] },
+            { LocationNames.dumgolfs_staff, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPPP] },
+            { LocationNames.sword, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.broom, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPPP] },
+            { LocationNames.troll_finger, ValuableWeightToStrengthMap[ChecksListMenuBuilder.VeryHeavy] },
+
+            // Museum of Human Art
+            { LocationNames.tooth, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.silverfish, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.rubendoll, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.goldfish, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.fish, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.cool_brain, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.toast, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.goldtooth, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.wire_figure, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightP] },
+            { LocationNames.flesh_blob, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.banana_bow, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightPP] },
+            { LocationNames.cubic_tower, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightP] },
+            { LocationNames.car, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.ladybug, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPP] },
+            { LocationNames.duck_man, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightP] },
+            { LocationNames.cube_ball, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightP] },
+            { LocationNames.cocktail, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.pimpleguy, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.plane, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.pacifier, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.monkeybox, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPP] },
+            { LocationNames.gumball, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPP] },
+            { LocationNames.handface, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.cubic_sculpture, ValuableWeightToStrengthMap[MediumPPP] },
+            { LocationNames.teeth_bot, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumP] },
+            { LocationNames.uranium_mug_deluxe, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPPP] },
+            { LocationNames.golden_swirl, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyPP] },
+            { LocationNames.boombox, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.gem_burger, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPPP] },
+            { LocationNames.baby_head, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.egg, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.horse, ValuableWeightToStrengthMap[ChecksListMenuBuilder.VeryHeavy] },
+            { LocationNames.worm, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyP] },
+            { LocationNames.vinyl, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyPP] },
+            { LocationNames.tray, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Heavy] },
+            { LocationNames.milk, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Heavy] },
+            { LocationNames.tall_guy, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyP] },
+            { LocationNames.blender, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.traffic_light, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyP] },
+
+            // Sunstone Valley Resort
+            { LocationNames.golden_coin, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.golden_horse_shoe, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.golden_lock, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.lighter, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.magnet, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightPP] },
+            { LocationNames.snow_globe, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightPP] },
+            { LocationNames.mouth_harp, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Light] },
+            { LocationNames.fossil, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.gold_bar, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPP] },
+            { LocationNames.horse_on_wheels, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.lunch_box, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.post_card, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.sippy_cup, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightPP] },
+            { LocationNames.snake_in_a_can, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.harmonica, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.pan_flute, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Medium] },
+            { LocationNames.backpack, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightPP] },
+            { LocationNames.cowboy_action_figure, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumP] },
+            { LocationNames.cowboy_boot_trophy, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.fluffy_buddy, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightPP] },
+            { LocationNames.mineral_case, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.rattlesnake, ValuableWeightToStrengthMap[ChecksListMenuBuilder.LightP] },
+            { LocationNames.suitcase, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPP] },
+            { LocationNames.banjo, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.golden_shovel, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPP] },
+            { LocationNames.golden_wheel, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.energy_crystal_chunk, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyP] },
+            { LocationNames.rocking_chair, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.distillery, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyPP] },
+            { LocationNames.popcorn_stand, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyPP] },
+            { LocationNames.golfcart, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyPP] },
+            { LocationNames.shooting_cowboy, ValuableWeightToStrengthMap[ChecksListMenuBuilder.MediumPPP] },
+            { LocationNames.bird_cage, ValuableWeightToStrengthMap[ChecksListMenuBuilder.Heavy] },
+            { LocationNames.explosive_tower, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyP] },
+            { LocationNames.zero_grav_crystal, ValuableWeightToStrengthMap[ChecksListMenuBuilder.HeavyP] }
+        };
+
+        private static bool HasEnoughStrengthForItem(string itemName)
+        {
+            int numStrengthUnlocks = 0;
+            if(APSave.saveData.itemsReceived.ContainsKey(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.upgrade_strength])))
+            {
+                numStrengthUnlocks = APSave.saveData.itemsReceived[ItemData.AddBaseId((ItemData.itemNameToID[ItemNames.upgrade_strength]))];
+            }
+
+            if(numStrengthUnlocks >= StrengthReqForItemMap[itemName])
+                return true;
+            else
+                return false;
         }
     }
 }
