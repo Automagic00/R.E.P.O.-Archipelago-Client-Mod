@@ -68,9 +68,6 @@ namespace RepoAP {
                     Debug.Log("Shift + F4 Pressed");
                     EnergyUtils.AddEnergyToTruck(10);
                 }
-                else if (Input.GetKeyDown(KeyCode.F5)) {
-                    EnergyUtils.DEBUG_SetTruckEnergy_DataStorage(50);
-                }
                 else if (Input.GetKeyDown(KeyCode.F6)) {
                     EnergyUtils.DEBUG_SetTruckEnergy_LocalClient(50);
                 }

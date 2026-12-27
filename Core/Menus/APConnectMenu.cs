@@ -1,15 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Net;
-using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
-using HarmonyLib;
 using MenuLib;
 using MenuLib.MonoBehaviors;
-using MenuLib.Structs;
 using UnityEngine;
 
 namespace RepoAP

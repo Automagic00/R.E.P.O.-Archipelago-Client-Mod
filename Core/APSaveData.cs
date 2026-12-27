@@ -21,6 +21,7 @@ namespace RepoAP
     class APSaveData
     {
         public List<long> unsentChecks = new List<long>();
+        public int truckEnergy = 10;
         public long shopStockSlotData;
         public int shopStockReceived;
         public Dictionary<long, int> itemsReceived = new Dictionary<long, int>();
@@ -523,6 +524,17 @@ namespace RepoAP
                 return saveData.unsentChecks[0];
             else
                 return -1;
+        }
+
+        public static int GetTruckEnergy()
+        {
+            return saveData.truckEnergy;
+        }
+
+        public static void SaveTruckEnergy(int newTruckEnergy)
+        {
+            saveData.truckEnergy = newTruckEnergy;
+            ES3.Save<APSaveData>(saveKey, saveData, es3Settings);
         }
     }
 }
