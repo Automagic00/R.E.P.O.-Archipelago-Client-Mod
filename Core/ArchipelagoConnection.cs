@@ -76,16 +76,19 @@ namespace RepoAP
                 try
                 {
                     session = ArchipelagoSessionFactory.CreateSession(address, port);
-                    Plugin.Logger.LogInfo("Session at " + session.ToString());
+                    Plugin.Logger.LogDebug("Attempting to create session at " + session.Socket.Uri.ToString());
                     if (Plugin.BoundConfig.DisplayAPMessagesOnTruckScreen.Value)
                         session.MessageLog.OnMessageReceived += MessageLog_OnMessageReceived;
+                    await session.ConnectAsync();
                 }
                 catch
                 {
-                    Plugin.Logger.LogError("Failed to create archipelago session!");
+                    Plugin.Logger.LogWarning("Failed to create archipelago session!");
                     TryDisconnect();
                     APConnectMenuBuilder.RefreshPage();
-                    return;
+                    if (SemiFunc.MenuLevel())
+                        MenuManager.instance.PagePopUp("Failed to Connect", UnityEngine.Color.red, $"Failed to create archipelago session!", "OK", true);
+                   return;
                 }
             }
             
@@ -97,7 +100,6 @@ namespace RepoAP
             // setup
 
             try {
-                await session.ConnectAsync();
                 result = await session.LoginAsync("R.E.P.O", player, ItemsHandlingFlags.AllItems, requestSlotData: true, password: pass);
 
                 if (result is LoginSuccessful LoginSuccess) {
@@ -138,7 +140,7 @@ namespace RepoAP
                 {
                     LoginFailure loginFailure = (LoginFailure)result;
                     //Notifications.Show($"\"Failed to connect to Archipelago!\"", $"\"Check your settings and/or log output.\"");
-                    string connectFailureMessage = "Unable to connect to Archipelago Multiworld server:\n";
+                    string connectFailureMessage = "Unable to connect to Archipelago Multiworld server as the specified game and slot. ";
                     foreach (string Error in loginFailure.Errors)
                     {
                         connectFailureMessage += $"{Error}\n";
@@ -153,6 +155,8 @@ namespace RepoAP
                     Plugin.Logger.LogWarning(connectFailureMessage);
                     TryDisconnect();
                     APConnectMenuBuilder.RefreshPage();
+                    if (SemiFunc.MenuLevel())
+                        MenuManager.instance.PagePopUp("Failed to Connect", UnityEngine.Color.red, connectFailureMessage, "OK", true);
                     return;
                 }
                 
@@ -221,7 +225,8 @@ namespace RepoAP
         {
             try
             {
-                if (Connected)
+                bool wasConnected = Connected;
+                if (wasConnected)
                 {
                     session.Socket.DisconnectAsync();
                 }
@@ -244,11 +249,12 @@ namespace RepoAP
 
                 MainMenuOpenStartPatch.UpdateConnectionDot();
 
-                Plugin.Logger.LogInfo("Disconnected from Archipelago");
+                if (wasConnected)
+                    Plugin.Logger.LogInfo("Disconnected from Archipelago multiworld");
             }
             catch (Exception ex)
             {
-                Plugin.Logger.LogError($"Encountered an error disconnecting from Archipelago:\n{ex}");
+                Plugin.Logger.LogError($"Encountered an error disconnecting from Archipelago multiworld:\n{ex}");
             }
         }
 
