@@ -122,30 +122,31 @@ namespace RepoAP {
         
         public static async Task ResendUnsentChecks()
         {
-            if(APSave.GetNextUnsentCheckId() != -1)
+            if(APSave.UnsentChecks.Count > 0)
             {
-                Plugin.Logger.LogInfo("Sending checks that were activated while disconnected");
-                while(APSave.GetNextUnsentCheckId() != -1)
+                Plugin.Logger.LogInfo("Sending locations that were completed while disconnected");
+
+                try
                 {
-                    long locationID = APSave.GetNextUnsentCheckId();
-                    
+                    await Plugin.GetConnection().session.Locations.CompleteLocationChecksAsync([.. APSave.UnsentChecks]); // throws error if socket is disconnected
+                }
+                catch (Exception ex)
+                {
+                    Plugin.Logger.LogWarning($"Failed to send unsent locations: {ex}");
+                    return;
+                }
+
+                foreach (long locationID in APSave.UnsentChecks)
+                {
                     if (!LocationUtils.GetLocationsChecked().Contains(locationID))
+                    {
                         LocationUtils.AddLocationChecked(locationID);
-
-                    try
-                    {
-                        await Plugin.GetConnection().session.Locations.CompleteLocationChecksAsync(locationID); // throws error if socket is disconnected
                         CompleteLocationLogOutput(locationID);
-                        APSave.RemoveUnsentCheck(locationID);
-
-                        ChecksListMenuBuilder.RefreshPage();
-                    }
-                    catch (Exception ex)
-                    {
-                        Plugin.Logger.LogWarning($"Failed to resend location {locationID}: {ex}");
-                        break;
                     }
                 }
+                APSave.ClearAllUnsentChecks();
+
+                ChecksListMenuBuilder.RefreshPage();
             }
         }
 

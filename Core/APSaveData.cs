@@ -536,5 +536,9 @@ namespace RepoAP
             saveData.truckEnergy = newTruckEnergy;
             ES3.Save<APSaveData>(saveKey, saveData, es3Settings);
         }
+
+        public static void ClearAllUnsentChecks() => saveData.unsentChecks.Clear();
+
+        public static List<long> UnsentChecks => saveData.unsentChecks;
     }
 }
