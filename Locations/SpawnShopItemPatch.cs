@@ -266,10 +266,12 @@ namespace RepoAP
             if (__instance.item.name.Equals(ItemNames.ap_item)) __instance.cachedItemName = ___itemName;
         }
 
-        [HarmonyPostfix, HarmonyPatch(nameof(ItemAttributes.GetValue))]
+        [HarmonyPostfix, HarmonyPatch(nameof(ItemAttributes.GetValue))] 
         static void ApplyDuplicateItemDiscountPatch(ItemAttributes __instance)
         {
-            if (APSave.IsItemReceived(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.energy_crystal])) || !__instance.item.prefab.Prefab.TryGetComponent<ItemBattery>(out _)) return;
+            if (!SemiFunc.IsMasterClientOrSingleplayer() || !SemiFunc.RunIsShop() || 
+                APSave.IsItemReceived(ItemData.AddBaseId(ItemData.itemNameToID[ItemNames.energy_crystal])) || 
+                !__instance.item.prefab.Prefab.TryGetComponent<ItemBattery>(out _)) return;
             List<string> indeces = [];
             foreach (string key in StatsManager.instance.item.Keys)
             {
@@ -294,6 +296,8 @@ namespace RepoAP
                 // scale the price between 20% and 70% of the original depending on the amount of charge left
                 __instance.ValueDiscount(0.3f + minBattery / 100f * 0.5f);
                 __instance.cachedItemName = $"<sprite=48> {__instance.cachedItemName} Recharge <sprite=48>";
+                if (SemiFunc.IsMultiplayer())
+                    __instance.photonView.RPC("GetValueRPC", RpcTarget.Others, __instance.value);
             }
         }
 
