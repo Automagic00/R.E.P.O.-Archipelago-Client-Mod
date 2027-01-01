@@ -11,95 +11,57 @@ using Archipelago.MultiClient.Net.Enums;
 
 namespace RepoAP
 {
-	//test
-	[HarmonyPatch(typeof(ExtractionPoint), "DestroyAllPhysObjectsInShoppingList")]
+	[HarmonyPatch(typeof(ExtractionPoint), nameof(ExtractionPoint.DestroyAllPhysObjectsInShoppingList))]
     class ShopSendCheckPatch
     {
         [HarmonyPrefix]
-        static bool ShopCheckPatch(ExtractionPoint __instance)
+        [HarmonyPriority(Priority.HigherThanNormal)]
+        static void HandleAPShopLogicPatch(ExtractionPoint __instance)
         {
-			Plugin.Logger.LogInfo("Connected in shop check");
-			if (SemiFunc.IsMasterClientOrSingleplayer())
-			{
-				//Exit if not connected to server
-				if (Plugin.connection == null)
-				{
-					Plugin.Logger.LogInfo("Connection Null");
-					return true;
-				}
-				foreach (PlayerAvatar player in GameDirector.instance.PlayerList)
+			Plugin.Logger.LogDebug("In shop logic patch");
+
+            if (!SemiFunc.IsMasterClientOrSingleplayer()) return;
+
+            List<ItemAttributes> itemsBought = new List<ItemAttributes>();
+
+            foreach (ItemAttributes itemToBuy in ShopManager.instance.shoppingList)
+            {
+                if (!itemToBuy || !itemToBuy.GetComponent<PhysGrabObject>() || SemiFunc.StatGetRunCurrency() - itemToBuy.value < 0)
                 {
-					PlayerDeathHead playerDeathHead = player.playerDeathHead;
-                    if (playerDeathHead.inExtractionPoint)
-                    {
-                        float localPlayerHaulScore = playerDeathHead.GetLocalPlayerHaulScore(__instance.gameObject);
-                        if (localPlayerHaulScore > 0f)
-                        {
-                            ProgressionManager.instance.roundPointsSupport += 100f * localPlayerHaulScore;
-                        }
-                    }
-
-                    // playerDeathHead is now internal
-                    playerDeathHead.Revive();
+                    continue;
                 }
-				List<ItemAttributes> list = new List<ItemAttributes>();
+                // we only need special logic for these item types
+                if (itemToBuy.item.itemType != SemiFunc.itemType.power_crystal && itemToBuy.item.name != ItemNames.ap_item) continue;
 
+                SemiFunc.StatSetRunCurrency(SemiFunc.StatGetRunCurrency() - itemToBuy.value);
 
-				foreach (ItemAttributes shopping in ShopManager.instance.shoppingList)
-				{
-                    //Plugin.Logger.LogDebug("Item Name is: " + shopping.item.name);
-                    //Plugin.Logger.LogDebug("Item Type is: " + shopping.item.itemType);
-                    if (!shopping || !shopping.GetComponent<PhysGrabObject>() || SemiFunc.StatGetRunCurrency() - shopping.value < 0)
+                if (itemToBuy.item.name == ItemNames.ap_item)
+                {
+                    Plugin.Logger.LogInfo("AP ITEM PURCHASED " + itemToBuy.name);
+
+                    long id = LocationUtils.ShopItemToID(itemToBuy.name);
+                    if (id != 0)
                     {
-                        continue;
+                        LocationUtils.ActivateCheck(id);
                     }
-                    SemiFunc.StatSetRunCurrency(SemiFunc.StatGetRunCurrency() - shopping.value);
-
-                    if (shopping.item.name == ItemNames.ap_item)
-                    {
-                        Plugin.Logger.LogInfo("AP ITEM PURCHASED " + shopping.name);
-                        //Send Check Here
-
-                        long id = LocationUtils.ShopItemToID(shopping.name);
-                        if (id != 0)
-                        {
-                            LocationUtils.ActivateCheck(id);
-                        }
-                        //StatsManager.instance.ItemPurchase(itemAttributes.item.itemAssetName);
-                    }
-                    
-                    // Energy Crystals purchases are taken care of by Energy Utils
-                    else if(shopping.item.itemType == SemiFunc.itemType.power_crystal)
-                    {
-                        if (!SemiFunc.IsMasterClientOrSingleplayer()) 
-                            continue;
-
-                        //Energy Crystals contain 10 energy units each
-                        EnergyUtils.AddEnergyToTruck(10);
-
-                    }
-
-                    //Otherwise purchase as normal
-                    else
-                    {
-                        StatsManager.instance.ItemPurchase(shopping.item.name);
-                    }
-
-                    if (shopping.item.itemType == SemiFunc.itemType.item_upgrade && shopping.item.name != ItemNames.ap_item)
-                    {
-                        StatsManager.instance.AddItemsUpgradesPurchased(shopping.item.name);
-                    }
-
-                    shopping.GetComponent<PhysGrabObject>().DestroyPhysGrabObject();
-                    list.Add(shopping);
                 }
-				foreach (ItemAttributes itemAttributes2 in list)
-				{
-                    ShopManager.instance.shoppingList.Remove(itemAttributes2);
-				}
-				SemiFunc.ShopUpdateCost();
-			}
-			return false;
-		}
+
+                // Energy Crystals purchases are taken care of by Energy Utils
+                else if (itemToBuy.item.itemType == SemiFunc.itemType.power_crystal)
+                {
+                    //Energy Crystals contain 10 energy units each
+                    EnergyUtils.AddEnergyToTruck(10);
+                }
+
+                itemToBuy.GetComponent<PhysGrabObject>().DestroyPhysGrabObject();
+                itemsBought.Add(itemToBuy);
+            }
+
+            foreach (ItemAttributes boughtItem in itemsBought)
+            {
+                ShopManager.instance.shoppingList.Remove(boughtItem);
+            }
+            SemiFunc.ShopUpdateCost();
+        }
     }
 }
