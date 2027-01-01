@@ -202,22 +202,6 @@ namespace RepoAP {
                     LocationUtils.AddLocationChecked(serverLocation);
                 }
 
-                string locName = Plugin.connection.session.Locations.GetLocationNameFromId(serverLocation);
-
-                if (locName.Contains("Pelly"))
-                {
-                    LocationUtils.AddPellyGathered(locName);
-                }
-
-                if (locName.Contains("Valuable"))
-                {
-                    LocationUtils.AddValuableGathered(LocationUtils.ValuableIDToName(serverLocation));
-                }
-
-                if (locName.Contains("Soul"))
-                {
-                    LocationUtils.AddMonsterSoulGathered(LocationUtils.MonsterSoulIDToName(serverLocation));
-                }
             }
         }
 
