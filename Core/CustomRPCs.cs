@@ -21,7 +21,8 @@ namespace RepoAP
             if (GameManager.instance.gameMode == 1)
             {
                 PhotonView photonView = inst.GetComponent<PhotonView>();
-                object[] p = new object[] { message, mainCol, flashCol, lingerTime };
+                object[] p = new object[] { message, new float[]{ mainCol.r, mainCol.g, mainCol.b, mainCol.a }, 
+                    new float[] { flashCol.r, flashCol.g, flashCol.b, flashCol.a }, lingerTime };
                 photonView.RPC(nameof(CustomRPCs.FocusTextRPC), RpcTarget.All, p);
             }
             else
@@ -88,9 +89,11 @@ namespace RepoAP
         }
 
         [PunRPC]
-        public void FocusTextRPC(string message, UnityEngine.Color mainCol, UnityEngine.Color flashCol, float lingerTime)
+        public void FocusTextRPC(string message, float[] mainCol, float[] flashCol, float lingerTime)
         {
-            SemiFunc.UIFocusText(message, mainCol, flashCol, lingerTime);
+            UnityEngine.Color mainColor = mainCol.Length == 4 ? new UnityEngine.Color(mainCol[0], mainCol[1], mainCol[2], mainCol[3]) : UnityEngine.Color.white;
+            UnityEngine.Color flashColor = flashCol.Length == 4 ? new UnityEngine.Color(flashCol[0], flashCol[1], flashCol[2], flashCol[3]) : UnityEngine.Color.white;
+            SemiFunc.UIFocusText(message, mainColor, flashColor, lingerTime);
         }
         public void FocusTextOffline(string message, UnityEngine.Color mainCol, UnityEngine.Color flashCol, float lingerTime)
         {
