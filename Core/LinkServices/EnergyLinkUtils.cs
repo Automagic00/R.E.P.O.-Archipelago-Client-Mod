@@ -84,7 +84,7 @@ namespace RepoAP.APLinks {
 				return false;
 			}
 
-			BigInteger updatedEnergy = EnergyLinkUtils.CachedGlobalBankEnergyCharge + ConvertREPOEnergyToAPEnergy(amount);
+            BigInteger updatedEnergy = EnergyLinkUtils.CachedGlobalBankEnergyCharge + ConvertREPOEnergyToAPEnergy(amount) * (amount > 0 ? 9 : 10) / 10;
 
 			// This will prevent the DataStorage callback from doing a second update in that thread, which could cause deadlocks
 			EnergyLinkUtils.CachedGlobalBankEnergyCharge = updatedEnergy;

@@ -51,7 +51,7 @@ namespace RepoAP
                 {
                     sliderValue = EnergyUtils.GetTruckEnergy();
 
-                    repoPage.AddElement(parent => MenuAPI.CreateREPOSlider("Desired Truck Energy", "<size=12>Less than your current will deposit, more will withdraw",
+                    repoPage.AddElement(parent => MenuAPI.CreateREPOSlider("Desired Truck Energy", "<size=12>Less than your current will deposit, more will withdraw\n<size=8>(deposits incur a 10% tax)",
                         OnSliderValueChanged, parent, new Vector2(395f, 175f), 0, 100, EnergyUtils.GetTruckEnergy()));
 
                     repoPage.AddElement(parent => updateButton = MenuAPI.CreateREPOButton("placeholder text", () =>
@@ -156,7 +156,7 @@ namespace RepoAP
 
             if(isDepositing())
             {
-                Plugin.Logger.LogInfo("Deposit Clicked, depositing amount: " + (EnergyUtils.GetTruckEnergy() - sliderValue));
+                Plugin.Logger.LogInfo($"Deposit Clicked, depositing amount: {(EnergyUtils.GetTruckEnergy() - sliderValue) * 0.9f}");
             }
             else if(isWithdrawing())
             {
